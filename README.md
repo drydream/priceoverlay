@@ -11,7 +11,8 @@
 - ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม ไม่แทรกโค้ดเข้าเกม
 - ไม่กดปุ่มหรือคลิกแทนผู้เล่น
 - ไม่ต้องใช้สิทธิ์ Administrator
-- ต่ออินเทอร์เน็ตแค่ 2 ที่ ผ่าน HTTPS เพื่อดาวน์โหลดอย่างเดียว: `api.poe2scout.com` (ราคา) และ `web.poecdn.com` (รูปไอเทม)
+- ต่ออินเทอร์เน็ตแค่ 3 ที่ ผ่าน HTTPS เพื่อดาวน์โหลดอย่างเดียว: `api.poe2scout.com` (ราคา), `web.poecdn.com` (รูปไอเทม) และ GitHub (เช็กเวอร์ชันใหม่)
+- ไม่อัปเดตตัวเองโดยไม่ถาม: ต้องกดปุ่มก่อน และตรวจ SHA256 ของไฟล์ก่อนติดตั้ง
 
 โปรแกรมนี้ทำโดยผู้เล่น ไม่เกี่ยวข้องกับ Grinding Gear Games และ GGG ไม่ได้ตรวจหรือรับรอง
 
@@ -22,6 +23,8 @@
 3. เปิดหน้าต่าง Favours ในเกม ป้ายราคาจะขึ้นเอง
 
 กด `F6` เพื่อเปิด/ปิดป้าย ปิดหน้าต่างโปรแกรมคือเลิกใช้
+
+มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วโปรแกรมดาวน์โหลดและเปิดใหม่เอง (ถ้ารันจาก source จะเปิดหน้าดาวน์โหลดแทน)
 
 Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล ถ้าไม่มั่นใจ ให้รันจาก source หรือ build เองตามด้านล่าง
 
@@ -50,7 +53,7 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 ## English
 
-Shows market prices over the items in the Ritual Favours window. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices) and `web.poecdn.com` (item icons). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over the items in the Ritual Favours window. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 

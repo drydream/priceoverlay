@@ -9,10 +9,12 @@ import sys
 import threading
 import time
 import tkinter as tk
+import webbrowser
 from tkinter import messagebox, ttk
 
 import overlay
 import prices
+import update
 
 NAME = 'Ritual Price Overlay'
 REFRESH = 30 * 60       # s between price downloads
@@ -30,16 +32,26 @@ STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่
           'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
+VERSION_TEXT = {'': ('v{old}', CARD, DIM),
+                'check': ('v{old} · กำลังเช็กเวอร์ชันใหม่...', CARD, DIM),
+                'latest': ('v{old} ล่าสุดแล้ว · กดเพื่อเช็กอีกครั้ง', CARD, TEXT),
+                'unknown': ('v{old} · เช็กเวอร์ชันไม่ได้ กดเพื่อลองใหม่', CARD, TEXT),
+                'new': ('มีเวอร์ชันใหม่ {new} · กดเพื่ออัปเดต', GOLD, BG),
+                'install': ('กำลังดาวน์โหลด {new} แล้วจะเปิดใหม่เอง...', CARD, DIM),
+                'failed': ('อัปเดตไม่ได้ · กดเพื่อเปิดหน้าดาวน์โหลด', RED, BG)}
+
 
 class App:
-    def __init__(self, root):
-        self.root = root
+    def __init__(self, root, unlock=lambda: None):
+        self.root, self.unlock = root, unlock
         self.league = None              # slug in use
         self.names = {}                 # {league name: slug}
         self.busy, self.done, self.failed = False, None, False
         self.progress, self.due, self.tried = '', 0, -RETRY
+        self.new, self.version = None, ''     # newer release, and what the version button is doing: see VERSION_TEXT
         self.build()
         self.overlay = overlay.Overlay(root)
+        threading.Thread(target=update.clean, daemon=True).start()
         self.poll()
 
     def build(self):
@@ -72,6 +84,9 @@ class App:
                                bg=CARD, fg=TEXT, activebackground=DIM, disabledforeground=DIM, cursor='hand2')
         self.again.pack(fill='x', pady=(8, 14))
         self.text(r, 9, GREEN, value=SAFE)
+        self.ver = tk.Button(r, command=self.click_version, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+                             disabledforeground=DIM, cursor='hand2')
+        self.ver.pack(fill='x', pady=(12, 8))
         self.text(r, 8, DIM, value='ราคาจาก poe2scout.com · ไม่เกี่ยวข้องกับ Grinding Gear Games')
 
     @staticmethod
@@ -83,6 +98,35 @@ class App:
 
     def toggle(self):
         self.overlay.toggle()
+
+    def click_version(self):
+        if self.version == 'failed' or self.version == 'new' and not update.FROZEN:
+            webbrowser.open(update.PAGE)
+        elif self.version == 'new':
+            self.version = 'install'
+            threading.Thread(target=self.install, daemon=True).start()
+        else:
+            self.check_version()
+
+    def check_version(self):
+        self.version = 'check'
+        threading.Thread(target=self.look, daemon=True).start()
+
+    def look(self):
+        try:
+            self.new = update.check()
+            self.version = 'new' if self.new else 'latest'
+        except Exception as e:
+            print('version check failed:', e)
+            self.version = 'unknown'
+
+    def install(self):
+        try:
+            update.install(self.new)
+            self.version = 'restart'
+        except Exception as e:
+            print('update failed:', e)
+            self.version = 'failed'
 
     def choose(self, _):
         slug = self.names[self.box.get()]
@@ -131,6 +175,12 @@ class App:
             self.due = time.monotonic() + (REFRESH if fresh else RETRY)
         if not self.busy and time.monotonic() >= self.due:
             self.start()
+            if self.version in ('', 'latest', 'unknown'):
+                self.check_version()
+        if self.version == 'restart':
+            self.unlock()       # or the new program says it is already open
+            update.restart()
+            return self.root.destroy()
         self.show()
         self.root.after(200, self.poll)
 
@@ -154,6 +204,9 @@ class App:
             put(self.price, text='ยังไม่มีราคา', fg=DIM)
         put(self.again, text='กำลังอัปเดต...' if self.busy else 'อัปเดตราคาตอนนี้',
             state='disabled' if self.busy or time.monotonic() - self.tried < RETRY else 'normal')
+        text, bg, fg = VERSION_TEXT[self.version]
+        put(self.ver, text=text.format(old=update.VERSION, new=self.new and self.new['tag']), bg=bg, activebackground=bg, fg=fg,
+            state='disabled' if self.version in ('', 'check', 'install') else 'normal')
         put(self.box, state='readonly' if self.names and not self.busy else 'disabled')
 
 
@@ -180,7 +233,8 @@ def pick(names):
 def main():
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel32.CreateMutexW(None, False, 'RitualPriceOverlay')
+    kernel32.CreateMutexW.restype, kernel32.CloseHandle.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+    lock = kernel32.CreateMutexW(None, False, NAME)
     running = ctypes.get_last_error() == 183    # ERROR_ALREADY_EXISTS
     root = tk.Tk()
     if running:
@@ -188,7 +242,7 @@ def main():
         messagebox.showinfo(NAME, 'โปรแกรมเปิดอยู่แล้ว')
         sys.exit()
     try:
-        App(root)
+        App(root, lambda: kernel32.CloseHandle(lock))
     except OSError as e:
         root.withdraw()
         messagebox.showerror(NAME, f'เปิดไม่ได้: {e}')

@@ -9,13 +9,15 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from match import load_icon
 
 LEAGUE = 'conquerors'       # used when the league list cannot be downloaded
 API = 'https://api.poe2scout.com/poe2/Leagues'
-HOSTS = 'api.poe2scout.com', 'web.poecdn.com'      # the only servers this program talks to
+# the only servers this program talks to: prices, item icons, and new versions (GitHub keeps release files on the last one)
+HOSTS = 'api.poe2scout.com', 'web.poecdn.com', 'api.github.com', 'github.com', 'release-assets.githubusercontent.com'
 MAX_BYTES = 50_000_000
 # the .exe unpacks to a temporary folder, so its cache lives in the user's profile
 DIR = pathlib.Path(os.environ['LOCALAPPDATA'], 'RitualPriceOverlay') if getattr(sys, 'frozen', False) else pathlib.Path(__file__).parent / 'cache'
@@ -37,12 +39,12 @@ class Redirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(Redirect)
 
 
-def get(url):
+def get(url, limit=MAX_BYTES):
     if not allowed(url):
         raise ValueError('server not allowed: ' + url)
     with opener.open(urllib.request.Request(url, headers={'User-Agent': 'ritual-overlay'}), timeout=60) as r:
-        data = r.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
+        data = r.read(limit + 1)
+    if len(data) > limit:
         raise ValueError('download too large: ' + url)
     return data
 

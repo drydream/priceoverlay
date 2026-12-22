@@ -4,6 +4,8 @@ Each cached icon, degraded like a screen grab, must be read back as itself.
 """
 import os
 os.environ['OPENBLAS_NUM_THREADS'] = '1'    # the parts run side by side
+import hashlib
+import json
 import pathlib
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -14,6 +16,7 @@ import numpy as np
 import match as M
 import overlay
 import prices
+import update
 from prices import load
 
 SHARDS = 5
@@ -124,8 +127,41 @@ def check_download():
     print('download rules ok')
 
 
+def check_update():
+    """Only a higher version with the right checksum from our own releases gets installed."""
+    real, exe = prices.get, b'new program'
+    good = f'https://github.com/{update.REPO}/releases/download/v9.0.0/{update.ASSET}'
+    sha = hashlib.sha256(exe).hexdigest()
+
+    def release(tag):
+        body = {'tag_name': tag, 'assets': [{'name': update.ASSET, 'browser_download_url': good, 'digest': 'sha256:' + sha}]}
+        prices.get = lambda url, limit=0: json.dumps(body).encode() if 'api.github.com' in url else exe
+        return update.check()
+
+    try:
+        assert release('v' + update.VERSION) is None and release('v0.9.9') is None and release('nightly') is None
+        assert update.number('v1.10.0') > update.number('v1.9.0')
+        new = release('v9.0.0')
+        with tempfile.TemporaryDirectory() as d:
+            update.EXE, update.OLD, update.NEW = (pathlib.Path(d, n) for n in ('a.exe', 'a.old', 'a.new'))
+            update.EXE.write_bytes(b'old program')
+            for bad in ({**new, 'sha256': '0' * 64}, {**new, 'url': 'https://github.com/other/repo/releases/download/a.exe'}):
+                try:
+                    update.install(bad)
+                except ValueError:
+                    assert update.EXE.read_bytes() == b'old program' and not update.OLD.exists()
+                    continue
+                raise AssertionError(bad)
+            update.install(new)
+            assert update.EXE.read_bytes() == exe and update.OLD.read_bytes() == b'old program'
+    finally:
+        prices.get = real
+    print('update ok')
+
+
 if __name__ == '__main__':
     check_download()
+    check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
         real = ex.submit(check_real)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
