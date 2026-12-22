@@ -11,7 +11,7 @@ import time
 
 import prices
 
-VERSION = '1.2.0'       # the release tag must be the same with a v in front
+VERSION = '1.2.1'       # the release tag must be the same with a v in front
 REPO = 'drydream/priceoverlay'
 PAGE = f'https://github.com/{REPO}/releases/latest'
 ASSET = 'PriceOverlay.exe'
@@ -21,6 +21,7 @@ EXE = pathlib.Path(sys.executable)
 UNPACKED = pathlib.Path(getattr(sys, '_MEIPASS', EXE.parent))
 SINGLE = FROZEN and UNPACKED.parent != EXE.parent      # the one-file program; the zipped folder cannot swap itself
 OLD, NEW = EXE.with_name(EXE.name + '.old'), EXE.with_name(EXE.name + '.new')
+UPDATED = SINGLE and OLD.exists()      # install() left the previous version: this start comes right after an update; clean() deletes it
 
 
 def number(tag):
@@ -40,7 +41,16 @@ def check():
         return None
     a = next(a for a in r['assets'] if a['name'] == ASSET)
     return {'tag': r['tag_name'], 'url': a['browser_download_url'], 'sha256': a['digest'].removeprefix('sha256:'),
-            'notes': re.sub(r'\*\*|`|^#+ ', '', r.get('body') or '', flags=re.M).replace('\r', '').strip()[:1500]}      # as plain text
+            'notes': plain(r.get('body'))}
+
+
+def notes():
+    """Release notes of this version, for the window after an update."""
+    return plain(json.loads(prices.get(f'https://api.github.com/repos/{REPO}/releases/tags/v{VERSION}')).get('body'))
+
+
+def plain(body):
+    return re.sub(r'\*\*|`|^#+ ', '', body or '', flags=re.M).replace('\r', '').strip()[:1500]
 
 
 def install(new):

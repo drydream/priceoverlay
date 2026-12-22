@@ -50,10 +50,13 @@ class App:
         self.busy, self.done, self.failed = False, None, False
         self.progress, self.due, self.tried = '', 0, -RETRY
         self.new, self.version = None, ''     # newer release, and what the version button is doing: see VERSION_TEXT
+        self.whatsnew = None            # release notes to show once, after an update
         self.build()
         self.overlay = overlay.Overlay(root)
         self.overlay.parts = {k: v.get() for k, v in self.parts.items()}
         threading.Thread(target=update.clean, daemon=True).start()
+        if update.UPDATED:      # also after an update from v1.1.0, which installs without showing the notes
+            threading.Thread(target=self.read_notes, daemon=True).start()
         self.poll()
 
     def build(self):
@@ -154,6 +157,12 @@ class App:
             print('version check failed:', e)
             self.version = 'unknown'
 
+    def read_notes(self):
+        try:
+            self.whatsnew = update.notes() or 'ไม่มีรายละเอียด'
+        except Exception as e:
+            print('release notes failed:', e)
+
     def install(self):
         try:
             update.install(self.new)
@@ -216,6 +225,9 @@ class App:
             update.restart()
             return self.root.destroy()
         self.show()
+        if self.whatsnew:
+            text, self.whatsnew = self.whatsnew, None       # before the box: poll() keeps running under it
+            messagebox.showinfo(f'{NAME} v{update.VERSION}', f'อัปเดตเป็น v{update.VERSION} แล้ว\n\nมีอะไรใหม่\n\n{text}', parent=self.root)
         self.root.after(200, self.poll)
 
     def show(self):
