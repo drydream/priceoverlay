@@ -123,27 +123,57 @@ class App:
 
     def show_example(self, part):
         """A picture of what the labels look like on that part, until the user closes it. One at a time."""
-        if self.example and self.example.winfo_exists():
-            self.example.destroy()
-        w = self.example = tk.Toplevel(self.root, bg=BG, padx=12, pady=12)
-        w.title('ตัวอย่าง: ' + dict(PARTS)[part])
-        w.resizable(False, False)
+        w = self.window('ตัวอย่าง: ' + dict(PARTS)[part])
         w.picture = tk.PhotoImage(file=str(pathlib.Path(__file__).parent / f'example-{part}.png'))     # kept, or Tk shows nothing
         tk.Label(w, image=w.picture, bg=BG).pack()
         tk.Label(w, text='ป้ายราคาจะขึ้นทับแบบนี้ ราคาในภาพเป็นตัวอย่าง', bg=BG, fg=DIM, font=('Segoe UI', 9)).pack(pady=(8, 4))
-        tk.Button(w, text='ปิด', command=w.destroy, font=('Segoe UI', 11, 'bold'), relief='flat', bd=0, pady=6,
-                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x')
+        self.button(w, 'ปิด', w.destroy)
+
+    def window(self, title):
+        """A dark window beside the control window; the one open before closes. One at a time."""
+        if self.example and self.example.winfo_exists():
+            self.example.destroy()
+        w = self.example = tk.Toplevel(self.root, bg=BG, padx=12, pady=12)
+        w.title(title)
+        w.resizable(False, False)
         w.geometry(f'+{self.root.winfo_rootx() + self.root.winfo_width() + 8}+{self.root.winfo_rooty()}')
+        return w
+
+    @staticmethod
+    def button(parent, text, command, colour=CARD):
+        tk.Button(parent, text=text, command=command, font=('Segoe UI', 11, 'bold'), relief='flat', bd=0, pady=6,
+                  bg=colour, fg=BG if colour == GOLD else TEXT, activebackground=DIM, cursor='hand2').pack(fill='x', pady=(4, 0))
+
+    def show_notes(self, head, notes, install=False):
+        """Release notes: before an update with a button to install it, or after one."""
+        w = self.window(f'{NAME} · มีอะไรใหม่')
+        card = tk.Frame(w, bg=CARD, padx=16, pady=12)
+        card.pack(fill='x')
+        tk.Label(card, text=head, bg=CARD, fg=GOLD, font=('Segoe UI', 14, 'bold'), anchor='w').pack(fill='x')
+        body = tk.Frame(w, bg=BG, pady=8)
+        body.pack(fill='x')
+        for line in filter(None, (notes or 'ไม่มีรายละเอียด').splitlines()):
+            bullet = line.startswith('- ')
+            tk.Label(body, text='•  ' + line[2:] if bullet else line, bg=BG, fg=TEXT if bullet else GOLD, anchor='w', justify='left', wraplength=420,
+                     font=('Segoe UI', 10, 'normal' if bullet else 'bold')).pack(fill='x', padx=(10 if bullet else 0, 0), pady=(0 if bullet else 8, 0))
+        if install:
+            self.button(w, 'อัปเดตเลย', lambda: (w.destroy(), self.start_install()), GOLD)
+            self.button(w, 'ไว้ก่อน', w.destroy)
+        else:
+            self.button(w, 'ปิด', w.destroy)
 
     def click_version(self):
         if self.version == 'failed' or self.version == 'new' and not update.SINGLE:     # that page has the notes too
             webbrowser.open(update.PAGE)
         elif self.version == 'new':
-            if messagebox.askyesno(f'{NAME} {self.new["tag"]}', f'มีอะไรใหม่ใน {self.new["tag"]}\n\n{self.new["notes"] or "ไม่มีรายละเอียด"}\n\nอัปเดตเลยไหม?', parent=self.root):
-                self.version = 'install'
-                threading.Thread(target=self.install, daemon=True).start()
+            self.show_notes(f'มีเวอร์ชันใหม่ {self.new["tag"]}', self.new['notes'], install=True)
         else:
             self.check_version()
+
+    def start_install(self):
+        if self.version == 'new':
+            self.version = 'install'
+            threading.Thread(target=self.install, daemon=True).start()
 
     def check_version(self):
         self.version = 'check'
@@ -226,8 +256,8 @@ class App:
             return self.root.destroy()
         self.show()
         if self.whatsnew:
-            text, self.whatsnew = self.whatsnew, None       # before the box: poll() keeps running under it
-            messagebox.showinfo(f'{NAME} v{update.VERSION}', f'อัปเดตเป็น v{update.VERSION} แล้ว\n\nมีอะไรใหม่\n\n{text}', parent=self.root)
+            self.show_notes(f'อัปเดตเป็น v{update.VERSION} แล้ว', self.whatsnew)
+            self.whatsnew = None
         self.root.after(200, self.poll)
 
     def show(self):
