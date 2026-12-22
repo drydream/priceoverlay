@@ -4,19 +4,22 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import time
 
 import prices
 
-VERSION = '1.0.0'       # the release tag must be the same with a v in front
+VERSION = '1.1.0'       # the release tag must be the same with a v in front
 REPO = 'drydream/priceoverlay'
 PAGE = f'https://github.com/{REPO}/releases/latest'
 ASSET = 'PriceOverlay.exe'
 MAX_EXE = 200_000_000
 FROZEN = getattr(sys, 'frozen', False)
 EXE = pathlib.Path(sys.executable)
+UNPACKED = pathlib.Path(getattr(sys, '_MEIPASS', EXE.parent))
+SINGLE = FROZEN and UNPACKED.parent != EXE.parent      # the one-file program; the zipped folder cannot swap itself
 OLD, NEW = EXE.with_name(EXE.name + '.old'), EXE.with_name(EXE.name + '.new')
 
 
@@ -61,8 +64,11 @@ def restart():
 
 
 def clean():
-    """Delete the previous version; it may still be closing."""
-    if FROZEN:
+    """Delete unpacked files left by a crash, and the previous version; it may still be closing."""
+    if SINGLE:
+        for d in UNPACKED.parent.glob('_MEI*'):
+            if UNPACKED.parent.name == 'run' and d != UNPACKED and time.time() - d.stat().st_mtime > 3600:
+                shutil.rmtree(d, ignore_errors=True)
         for _ in range(30):
             try:
                 OLD.unlink(missing_ok=True)

@@ -16,6 +16,7 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'src'))
+import expedition
 import match as M
 import overlay
 import prices
@@ -109,6 +110,59 @@ def check_real():
     print('real deferred frame ok')
 
 
+def check_book():
+    """The Expedition book: a real grab at several screen heights, then every recipe drawn on a page."""
+    cv2.setNumThreads(1)
+    book = expedition.Book({'Runic Alloy': 2.5})
+    screen = np.zeros((1080, 1920, 3), np.uint8)
+    snip = cv2.imread(f'{HERE}/samples/book.png')
+    screen[57:57 + snip.shape[0], 3:3 + snip.shape[1]] = snip
+    want = ['Crackling Flux', 'Blazing Flux', 'Chilling Flux', 'Orb of Alchemy', 'Runic Alloy', "Artificer's Orb"]
+    for h in (900, 1080, 1440, 2160):
+        book.resize(h)
+        x0, y0, x1, y1 = book.box()
+        img = cv2.resize(screen, (h * 16 // 9, h), interpolation=cv2.INTER_AREA if h < 1080 else cv2.INTER_CUBIC)
+        got = book.read(img[y0:y1, x0:x1])
+        assert [r[0][0] for _, r in got] == want, (h, got)
+        assert all(abs(y * 1080 / h - e) < 4 for (y, _), e in zip(got, (171, 252, 333, 414, 461, 508))), (h, got)
+        assert [r[0][1:] for _, r in got] == [(1, None)] * 4 + [(2, 2.5), (3, None)]
+        assert book.read(np.full_like(img[y0:y1, x0:x1], 90)) == []
+    book.resize(1080)
+    # from the live game: two rows with the same runes, and a reward that is no item
+    got = book.read(cv2.imread(f'{HERE}/samples/book2.png'))
+    assert [sorted(n for n, _, _ in r) for _, r in got] == [['Greater Orb of Transmutation'], ['Uncut Skill Gem (Level 19)'], ['Mind Rune', 'Ward Rune'],
+                                                             ['Mind Rune', 'Ward Rune'], ['Uncut Skill Gem']], got
+    sheet = cv2.imread(f'{HERE.parent}/src/runes.png')
+    side, size, rng, n = sheet.shape[0], expedition.TILE, np.random.default_rng(1), 0
+    todo = [r for r in book.recipes if r[0][0] != 33]       # 33 is drawn like 32 and has one recipe, a quest key
+    for i in range(0, len(todo), 11):
+        page = np.full((1080, 1920, 3), (120, 135, 145), np.uint8)
+        for row, (runes, *_) in enumerate(todo[i:i + 11]):
+            for c, rune in enumerate(runes):
+                if (i // 11 + row) % 2:
+                    rune = {20: 34, 22: 35}.get(rune, rune)     # black ink
+                x, y = round(expedition.FIRST_X + c * expedition.PITCH - size / 2), 155 + row * 48
+                page[y:y + size, x:x + size] = cv2.resize(sheet[:, rune * side:(rune + 1) * side], (size, size), interpolation=cv2.INTER_AREA)
+        page = np.clip(cv2.GaussianBlur(page, (0, 0), .6) + rng.normal(0, 6, page.shape), 0, 255).astype(np.uint8)
+        a = book.area()
+        got = [r for _, r in book.rows(page[a[1]:a[3], a[0]:a[2]])]
+        assert got == [r[1] for r in todo[i:i + 11]], (i, got)
+        n += len(got)
+    # a row whose last rune is unreadable must stay without a label, though a shorter recipe fits
+    page = np.full((1080, 1920, 3), (150, 165, 175), np.uint8)
+    for c, rune in enumerate((3, 2, None)):
+        x, y = round(expedition.FIRST_X + c * expedition.PITCH - size / 2), 155
+        art = sheet[:, (rune or 0) * side:((rune or 0) + 1) * side].copy()
+        if rune is None:
+            art[12:-12, 12:-12] = rng.integers(0, 255, art[12:-12, 12:-12].shape)
+        page[y:y + size, x:x + size] = cv2.resize(art, (size, size), interpolation=cv2.INTER_AREA)
+    a = book.area()
+    assert book.rows(page[a[1]:a[3], a[0]:a[2]]) == []
+    page[155:155 + size, round(expedition.FIRST_X + 1.5 * expedition.PITCH):] = (150, 165, 175)
+    assert [r[1][0][0] for r in book.rows(page[a[1]:a[3], a[0]:a[2]])] == ['Orb of Augmentation']
+    print('expedition book ok:', n, 'recipes')
+
+
 def check_download():
     """Only https to the two known servers, and icons load from a folder with Thai letters."""
     for url in ('http://web.poecdn.com/a.png', 'https://example.com/a.png', 'file:///C:/Windows/win.ini', 'https://web.poecdn.com@example.com/a', 'https://web.poecdn.com.example.com/a'):
@@ -166,9 +220,10 @@ if __name__ == '__main__':
     check_download()
     check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real = ex.submit(check_real)
+        real, book = ex.submit(check_real), ex.submit(check_book)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
         real.result()
+        book.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])
     print('all ok')

@@ -79,7 +79,7 @@ def parse(pairs):
     chaos = out['Chaos Orb']['chaos']
     for v in out.values():
         v['chaos'] /= chaos
-    return {k: v for k, v in out.items() if not k.startswith(SKIP)}
+    return out
 
 
 def cells(url):
@@ -135,13 +135,18 @@ def load(offline=False, league=LEAGUE, progress=lambda done, total: None):
             if not f.exists():
                 raise
             print('price download failed, using the copy from', time.ctime(f.stat().st_mtime), '-', e)
-    items = json.loads(f.read_text(encoding='utf-8'))
+    items = {k: v for k, v in json.loads(f.read_text(encoding='utf-8')).items() if not k.startswith(SKIP)}
     for k in list(items):
         items[k]['icon'] = load_icon(icon_file(items[k]['url']))
         # shortcut: currency bigger than one cell is skipped, its icon URL has no size; add sizes by hand if one shows up
         if items[k]['icon'] is None or not items[k].get('unique') and items[k]['icon'].shape[0] != items[k]['icon'].shape[1]:
             del items[k]
     return items
+
+
+def by_name(league=LEAGUE):
+    """{name: chaos} of the last load(), with the items that icons cannot tell apart. No uniques: those are averages."""
+    return {k: v['chaos'] for k, v in json.loads(price_file(league).read_text(encoding='utf-8')).items() if not v.get('unique')}
 
 
 if __name__ == '__main__':

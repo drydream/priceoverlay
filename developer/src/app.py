@@ -27,8 +27,8 @@ SAFE = ('✓ ไม่มีการล็อกอิน ไม่ขอรห
         '✓ ไม่กดปุ่มหรือคลิกแทนผู้เล่น')
 STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ F6 เพื่อเปิด', DIM),
           'nogame': ('พร้อม รอเปิดเกม', 'เปิด Path of Exile 2 แบบ Windowed Fullscreen', GOLD),
-          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิดหน้าต่าง Favours', GREEN),
-          'wait': ('พร้อม', 'เปิดหน้าต่าง Favours ในเกม', GREEN),
+          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours หรือสมุด rune', GREEN),
+          'wait': ('พร้อม', 'เปิด Favours (Ritual) หรือสมุด rune (Expedition)', GREEN),
           'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
@@ -100,7 +100,7 @@ class App:
         self.overlay.toggle()
 
     def click_version(self):
-        if self.version == 'failed' or self.version == 'new' and not update.FROZEN:
+        if self.version == 'failed' or self.version == 'new' and not update.SINGLE:
             webbrowser.open(update.PAGE)
         elif self.version == 'new':
             self.version = 'install'
@@ -156,7 +156,7 @@ class App:
         try:
             items = prices.load(league=league, progress=lambda n, total: setattr(self, 'progress', f'{n}/{total}'))
             fresh = f.stat().st_mtime_ns != before      # load() falls back to the old file without an error
-            reader = overlay.Reader(items)
+            reader = overlay.Reader(items, prices.by_name(league))
             if height:
                 reader.resize(height)       # slow, so not in the window's thread
         except Exception as e:

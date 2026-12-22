@@ -1,4 +1,4 @@
-"""Price labels over the Ritual Favours window in Path of Exile 2. Run: python src/app.py
+"""Price labels over the Ritual Favours window and the Expedition rune book in Path of Exile 2. Run: python src/app.py
 
 Only looks at screen pixels: no game memory, no game files, no clicks or keys sent to the game.
 """
@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from PIL import ImageGrab
 
+import expedition
 import match as M
 
 TITLE = 'Path of Exile 2'
@@ -51,19 +52,22 @@ def price_text(chaos, divine, exalted):
         return f'{chaos / divine:.1f}d', '#ffd24a'
     if chaos >= 1:
         return f'{chaos:.0f}c' if chaos >= 10 else f'{chaos:.1f}c', '#ffffff' if chaos >= 5 else '#b8c4d0'
-    return f'{chaos / exalted:.0f}ex', '#7d8894'
+    return f'{chaos / exalted:.0f}ex' if chaos >= exalted / 2 else '<1ex', '#7d8894'
 
 
 class Reader:
     """Turns a screen grab of the grid into labels; re-reads only the cells whose pixels changed."""
 
-    def __init__(self, items):
+    def __init__(self, items, names=None):
+        """items: prices.load(), names: prices.by_name()"""
         self.items = items
+        self.book = expedition.Book(names or {})
         self.divine, self.exalted = items['Divine Orb']['chaos'], items['Exalted Orb']['chaos']
         self.h = None
 
     def resize(self, h):
         self.h = h
+        self.book.resize(h)
         self.k = h / 1080
         self.gx, self.gy, self.cell = M.grid(h)
         sizes = {}
@@ -119,6 +123,27 @@ class Reader:
                 out.append((k[0], k[1] + size[1] - 1, size[0], *self.label(hit)))
         self.shown = sorted(out)
         return self.shown
+
+    def favours(self, img):
+        """read() as [(x, bottom y, text, colour, anchor)] in the game window."""
+        return [(self.gx + (c + w / 2) * self.cell, self.gy + (r + 1) * self.cell - 1, text, colour, 's') for c, r, w, text, colour in self.read(img)]
+
+    def expedition(self, img):
+        """The same for the rune book: price of the whole reward, (of one), and its name to compare with the row."""
+        out = []
+        for y, rewards in self.book.read(img):
+            parts, best = [], None
+            for name, count, chaos in rewards:
+                text = '-'
+                if chaos is not None:
+                    text = price_text(chaos * count, self.divine, self.exalted)[0]
+                    if count > 1:
+                        text += f' ({price_text(chaos, self.divine, self.exalted)[0]})'
+                    best = max(best or 0, chaos * count)
+                parts.append(f'{text}  {name}')
+            colour = '#7d8894' if best is None else price_text(best, self.divine, self.exalted)[1]
+            out.append((expedition.EDGE * self.k, y + self.cell * .17, '  /  '.join(parts), colour, 'sw'))
+        return out
 
     def label(self, hit):
         name, _, gap, other = hit
@@ -184,9 +209,12 @@ class Overlay:
         x, y, w, h = rect
         if self.reader.h != h:
             self.reader.resize(h)
-        b = self.reader.box()
-        grab = ImageGrab.grab((x + b[0], y + b[1], x + b[2], y + b[3]), all_screens=True)
-        labels = self.reader.read(cv2.cvtColor(np.array(grab), cv2.COLOR_RGB2BGR))
+        rd = self.reader
+        for b, read in ((rd.box(), rd.favours), (rd.book.box(), rd.expedition)):
+            grab = ImageGrab.grab((x + b[0], y + b[1], x + b[2], y + b[3]), all_screens=True)
+            labels = read(cv2.cvtColor(np.array(grab), cv2.COLOR_RGB2BGR))
+            if labels:
+                break
         self.status, self.count = 'show' if labels else 'wait', len(labels)
         self.draw((x, y), labels)
 
@@ -197,10 +225,12 @@ class Overlay:
         self.canvas.delete('all')
         if not labels:
             return self.root.geometry('1x1+0+0')
-        rd = self.reader
-        s = rd.cell
-        self.root.geometry(f'{round(s * M.COLS)}x{round(s * M.ROWS)}+{round(origin[0] + rd.gx)}+{round(origin[1] + rd.gy)}')
-        for c, r, w, text, colour in labels:
-            t = self.canvas.create_text((c + w / 2) * s, (r + 1) * s - 1, text=text, fill=colour, anchor='s', font=('Segoe UI', -round(s * .27), 'bold'))
-            x1, y1, x2, y2 = self.canvas.bbox(t)
-            self.canvas.tag_lower(self.canvas.create_rectangle(x1 - 2, y1 + 1, x2 + 2, y2, fill='#101014', outline=colour), t)
+        size = round(self.reader.cell * .27)
+        # texts first, at game window coordinates; then the window goes around them
+        for x, y, text, colour, anchor in labels:
+            t = self.canvas.create_text(x, y, text=text, fill=colour, anchor=anchor, font=('Segoe UI', -size, 'bold'))
+            left, top, right, bottom = self.canvas.bbox(t)
+            self.canvas.tag_lower(self.canvas.create_rectangle(left - 2, top + 1, right + 2, bottom, fill='#101014', outline=colour), t)
+        x0, y0, x1, y1 = self.canvas.bbox('all')
+        self.canvas.move('all', -x0, -y0)
+        self.root.geometry(f'{x1 - x0}x{y1 - y0}+{origin[0] + x0}+{origin[1] + y0}')

@@ -1,7 +1,8 @@
 __pycache__/
 .venv/
 build/
-/PriceOverlay.exe*
+/PriceOverlay*.exe*
+/PriceOverlay-folder*
 # prices and game icons: downloaded on first run
 cache/
 # full screenshots can show names of other people

@@ -2,7 +2,10 @@
 
 วางป้ายราคาตลาดทับไอเทมในเกม · ไม่มีการล็อกอิน เป็นแค่ overlay
 
-ตอนนี้รองรับ: หน้าต่าง Favours ของ **Ritual**
+ตอนนี้รองรับ
+
+- **Ritual**: หน้าต่าง Favours
+- **Expedition**: สมุด Runeshape Combinations
 
 ## [⬇ ดาวน์โหลด PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)
 
@@ -14,7 +17,7 @@
 
 1. เปิด `PriceOverlay.exe` ครั้งแรกจะโหลดรูปไอเทมราว 1,100 รูป รอจนขึ้นว่า "พร้อม"
 2. ตั้งเกมเป็น **Windowed Fullscreen**
-3. เปิดหน้าต่าง Favours ในเกม ป้ายราคาจะขึ้นเอง
+3. เปิดหน้าต่าง Favours หรือสมุด Runeshape Combinations ในเกม ป้ายราคาจะขึ้นเอง
 
 กด `F6` เพื่อเปิด/ปิดป้าย ปิดหน้าต่างโปรแกรมคือเลิกใช้
 
@@ -22,10 +25,12 @@
 
 Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล กด More info แล้ว Run anyway ถ้าไม่มั่นใจ ดูโค้ดทั้งหมดหรือสร้างไฟล์เองได้ในโฟลเดอร์ [developer](developer)
 
+เปิดไม่ได้ หรือขึ้น `Failed to start embedded python interpreter`: โหลด [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip) แทน แตก zip ทั้งโฟลเดอร์ แล้วเปิด `PriceOverlay.exe` ข้างใน (แบบนี้ปุ่มอัปเดตจะพาไปหน้าดาวน์โหลดแทน)
+
 ## ความปลอดภัย
 
 - **ไม่มีการล็อกอิน** ไม่ขอรหัสผ่าน ไม่ขอข้อมูลบัญชีเกมหรือ Steam
-- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
+- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours และสมุด rune แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
 - ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม ไม่แทรกโค้ดเข้าเกม
 - ไม่กดปุ่มหรือคลิกแทนผู้เล่น
 - ไม่ต้องใช้สิทธิ์ Administrator
@@ -42,6 +47,9 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 | `~` นำหน้า | Unique: เป็นราคากลาง ไม่ได้ดู mod |
 | `?` ต่อท้าย | รูปคล้ายไอเทมอื่นที่ราคาต่างกันมาก ให้เช็กเอง |
 | ไม่มีป้าย | ไม่รู้จัก, เป็น rare, หรือ defer/ซื้อไปแล้ว |
+| `5.8c (2.9c)  Runic Alloy` | Expedition: ราคารวม (ราคาต่อชิ้น) และชื่อที่อ่านได้ ไว้เทียบกับชื่อในสมุด |
+| `-` | Expedition: ไม่มีราคาใน poe2scout หรือบอกราคาเดียวไม่ได้ เช่น สกิล หรือ unique แบบสุ่ม |
+| มี `/` คั่น | Expedition: สองรางวัลใช้ rune ชุดเดียวกัน ให้ดูชื่อในสมุดว่าเป็นอันไหน |
 
 ราคาอัปเดตเองทุก 30 นาที ถ้าโหลดไม่ได้จะใช้ราคาชุดล่าสุดและขึ้นเตือนสีแดง
 
@@ -51,12 +59,12 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 ## English
 
-**[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation.
+**[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation. If it does not start, use [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip): extract it and run the .exe inside.
 
-Shows market prices over items in the game. Supported now: the Ritual Favours window. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over items in the game. Supported now: the Ritual Favours window and the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language). **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 
 ## License
 
-[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (`developer/src/anchor.png`, `developer/tests/samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.
+[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (รูปใน `developer/src/` และ `developer/tests/samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.
