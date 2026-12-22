@@ -6,9 +6,9 @@
 
 ## [⬇ ดาวน์โหลด PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)
 
-ไฟล์เดียว ไม่ต้องติดตั้ง ไม่ต้องลงอย่างอื่น (ไม่ต้องกดปุ่ม Code สีเขียว อันนั้นคือ source)
+โหลดไฟล์เดียว ดับเบิลคลิก ใช้ได้เลย ไม่ต้องติดตั้ง
 
-![หน้าต่างโปรแกรม](docs/screenshot.png)
+![หน้าต่างโปรแกรม](developer/docs/screenshot.png)
 
 ## วิธีใช้
 
@@ -18,9 +18,9 @@
 
 กด `F6` เพื่อเปิด/ปิดป้าย ปิดหน้าต่างโปรแกรมคือเลิกใช้
 
-มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วโปรแกรมดาวน์โหลดและเปิดใหม่เอง (ถ้ารันจาก source จะเปิดหน้าดาวน์โหลดแทน)
+มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วโปรแกรมดาวน์โหลดและเปิดใหม่เอง
 
-Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล ถ้าไม่มั่นใจ ให้รันจาก source หรือ build เองตามด้านล่าง
+Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล กด More info แล้ว Run anyway ถ้าไม่มั่นใจ ดูโค้ดทั้งหมดหรือสร้างไฟล์เองได้ในโฟลเดอร์ [developer](developer)
 
 ## ความปลอดภัย
 
@@ -49,17 +49,6 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 ลบโปรแกรม: ลบไฟล์ .exe และโฟลเดอร์ `%LOCALAPPDATA%\PriceOverlay`
 
-## รันจาก source / build เอง
-
-ต้องมี Python 3.12 ขึ้นไป
-
-| ไฟล์ | ใช้ทำอะไร |
-|---|---|
-| `run.bat` | ดับเบิลคลิกเพื่อเปิดโปรแกรมจาก source |
-| `build.bat` | สร้าง `dist\PriceOverlay.exe` และแสดงค่า SHA256 |
-| `src/` | โค้ดโปรแกรม |
-| `tests/` | เทสต์: `python src/prices.py` หนึ่งครั้ง แล้ว `python tests/test_match.py` |
-
 ## English
 
 **[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation.
@@ -70,4 +59,4 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 ## License
 
-[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (`src/anchor.png`, `tests/samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.
+[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (`developer/src/anchor.png`, `developer/tests/samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.
