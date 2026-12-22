@@ -1,8 +1,26 @@
-# Ritual Price Overlay (Path of Exile 2)
+# Price Overlay (Path of Exile 2)
 
-วางป้ายราคาตลาดทับไอเทมในหน้าต่าง Favours ของ Ritual
+วางป้ายราคาตลาดทับไอเทมในเกม · ไม่มีการล็อกอิน เป็นแค่ overlay
 
-![หน้าต่างโปรแกรม](screenshot.png)
+ตอนนี้รองรับ: หน้าต่าง Favours ของ **Ritual**
+
+## [⬇ ดาวน์โหลด PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)
+
+ไฟล์เดียว ไม่ต้องติดตั้ง ไม่ต้องลงอย่างอื่น (ไม่ต้องกดปุ่ม Code สีเขียว อันนั้นคือ source)
+
+![หน้าต่างโปรแกรม](docs/screenshot.png)
+
+## วิธีใช้
+
+1. เปิด `PriceOverlay.exe` ครั้งแรกจะโหลดรูปไอเทมราว 1,100 รูป รอจนขึ้นว่า "พร้อม"
+2. ตั้งเกมเป็น **Windowed Fullscreen**
+3. เปิดหน้าต่าง Favours ในเกม ป้ายราคาจะขึ้นเอง
+
+กด `F6` เพื่อเปิด/ปิดป้าย ปิดหน้าต่างโปรแกรมคือเลิกใช้
+
+มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วโปรแกรมดาวน์โหลดและเปิดใหม่เอง (ถ้ารันจาก source จะเปิดหน้าดาวน์โหลดแทน)
+
+Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล ถ้าไม่มั่นใจ ให้รันจาก source หรือ build เองตามด้านล่าง
 
 ## ความปลอดภัย
 
@@ -15,18 +33,6 @@
 - ไม่อัปเดตตัวเองโดยไม่ถาม: ต้องกดปุ่มก่อน และตรวจ SHA256 ของไฟล์ก่อนติดตั้ง
 
 โปรแกรมนี้ทำโดยผู้เล่น ไม่เกี่ยวข้องกับ Grinding Gear Games และ GGG ไม่ได้ตรวจหรือรับรอง
-
-## วิธีใช้
-
-1. เปิด `RitualPriceOverlay.exe` ครั้งแรกจะโหลดรูปไอเทมราว 1,100 รูป รอจนขึ้นว่า "พร้อม"
-2. ตั้งเกมเป็น **Windowed Fullscreen**
-3. เปิดหน้าต่าง Favours ในเกม ป้ายราคาจะขึ้นเอง
-
-กด `F6` เพื่อเปิด/ปิดป้าย ปิดหน้าต่างโปรแกรมคือเลิกใช้
-
-มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วโปรแกรมดาวน์โหลดและเปิดใหม่เอง (ถ้ารันจาก source จะเปิดหน้าดาวน์โหลดแทน)
-
-Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล ถ้าไม่มั่นใจ ให้รันจาก source หรือ build เองตามด้านล่าง
 
 ## อ่านป้าย
 
@@ -41,22 +47,27 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 ต้องใช้ Windows 10 (2004) ขึ้นไป ทดสอบกับจอ 16:9 ขนาด 1920x1080 และ 2560x1440
 
-ลบโปรแกรม: ลบไฟล์ .exe และโฟลเดอร์ `%LOCALAPPDATA%\RitualPriceOverlay`
+ลบโปรแกรม: ลบไฟล์ .exe และโฟลเดอร์ `%LOCALAPPDATA%\PriceOverlay`
 
 ## รันจาก source / build เอง
 
 ต้องมี Python 3.12 ขึ้นไป
 
-- `run.bat`: เปิดโปรแกรมจาก source
-- `build.bat`: สร้าง `dist\RitualPriceOverlay.exe` และแสดงค่า SHA256
-- เทสต์: `python prices.py` หนึ่งครั้ง แล้ว `python test_match.py`
+| ไฟล์ | ใช้ทำอะไร |
+|---|---|
+| `run.bat` | ดับเบิลคลิกเพื่อเปิดโปรแกรมจาก source |
+| `build.bat` | สร้าง `dist\PriceOverlay.exe` และแสดงค่า SHA256 |
+| `src/` | โค้ดโปรแกรม |
+| `tests/` | เทสต์: `python src/prices.py` หนึ่งครั้ง แล้ว `python tests/test_match.py` |
 
 ## English
 
-Shows market prices over the items in the Ritual Favours window. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+**[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation.
+
+Shows market prices over items in the game. Supported now: the Ritual Favours window. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 
 ## License
 
-[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (`anchor.png`, `samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.
+[MIT](LICENSE) ครอบคลุมเฉพาะโค้ด / covers the code only. ภาพจากเกม (`src/anchor.png`, `tests/samples/`) เป็นของ Grinding Gear Games / game images belong to Grinding Gear Games.

@@ -11,9 +11,9 @@ import time
 import prices
 
 VERSION = '1.0.0'       # the release tag must be the same with a v in front
-REPO = 'drydream/ritual-price-overlay'
+REPO = 'drydream/priceoverlay'
 PAGE = f'https://github.com/{REPO}/releases/latest'
-ASSET = 'RitualPriceOverlay.exe'
+ASSET = 'PriceOverlay.exe'
 MAX_EXE = 200_000_000
 FROZEN = getattr(sys, 'frozen', False)
 EXE = pathlib.Path(sys.executable)

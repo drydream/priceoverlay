@@ -6,4 +6,4 @@ dist/
 cache/
 # full screenshots can show names of other people
 capture-*.png
-samples/defer1080.png
+tests/samples/defer1080.png

@@ -1,4 +1,4 @@
-"""Self-check: python test_match.py. Needs downloaded prices: run python prices.py once before.
+"""Self-check: python tests/test_match.py. Needs downloaded prices: run python src/prices.py once before.
 
 Each cached icon, degraded like a screen grab, must be read back as itself.
 """
@@ -7,12 +7,15 @@ os.environ['OPENBLAS_NUM_THREADS'] = '1'    # the parts run side by side
 import hashlib
 import json
 import pathlib
+import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
 
+HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / 'src'))
 import match as M
 import overlay
 import prices
@@ -81,7 +84,7 @@ def check_real():
     rd = overlay.Reader(items)
     rd.resize(1440)
     for n, want in enumerate(WANT):     # in order: the hovered cell in 2 keeps its label from 1
-        got = [(c, r, text) for c, r, _, text, _ in rd.read(cv2.imread(f'samples/real{n}.png'))]
+        got = [(c, r, text) for c, r, _, text, _ in rd.read(cv2.imread(f'{HERE}/samples/real{n}.png'))]
         exp = []
         for (c, r), w in want.items():      # labels sit on the bottom row of an item
             u = items[w].get('unique')
@@ -90,18 +93,18 @@ def check_real():
     print('real grabs ok:', sum(map(len, WANT)), 'items')
 
     # deferred items lose their colour and must lose their label, not turn into another Omen of the same shape
-    img = cv2.imread('samples/real1.png')
+    img = cv2.imread(f'{HERE}/samples/real1.png')
     s, (x0, y0) = round(rd.cell), rd.box()[:2]
     for c, r in ((1, 7), (0, 2), (2, 2)):
         x, y = round(rd.gx + c * rd.cell - x0) + 2, round(rd.gy + r * rd.cell - y0) + 2
         cell = img[y:y + s - 4, x:x + s - 4]
         cell[:] = cv2.cvtColor(cv2.cvtColor(cell, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR) * .6
-    rd.read(cv2.imread('samples/real1.png'))
+    rd.read(cv2.imread(f'{HERE}/samples/real1.png'))
     got = {(c, r) for c, r, *_ in rd.read(img)}
     assert not got & {(1, 7), (0, 2), (2, 2)} and len(got) == len(WANT[1]) - 3, got
     print('deferred items ok')
     rd.resize(1080)
-    got = [(c, r) for c, r, *_ in rd.read(cv2.imread('samples/deferred.png'))]
+    got = [(c, r) for c, r, *_ in rd.read(cv2.imread(f'{HERE}/samples/deferred.png'))]
     assert (0, 2) not in got and len(got) == 6, got     # the grey shield, rings, pillar and the rest stay unlabelled
     print('real deferred frame ok')
 

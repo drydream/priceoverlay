@@ -20,7 +20,7 @@ API = 'https://api.poe2scout.com/poe2/Leagues'
 HOSTS = 'api.poe2scout.com', 'web.poecdn.com', 'api.github.com', 'github.com', 'release-assets.githubusercontent.com'
 MAX_BYTES = 50_000_000
 # the .exe unpacks to a temporary folder, so its cache lives in the user's profile
-DIR = pathlib.Path(os.environ['LOCALAPPDATA'], 'RitualPriceOverlay') if getattr(sys, 'frozen', False) else pathlib.Path(__file__).parent / 'cache'
+DIR = pathlib.Path(os.environ['LOCALAPPDATA'], 'PriceOverlay') if getattr(sys, 'frozen', False) else pathlib.Path(__file__).parents[1] / 'cache'
 SKIP = ('Uncut ', 'Thaumaturgic Flux')      # one icon for every level, so the icon cannot give a price
 
 
@@ -42,7 +42,7 @@ opener = urllib.request.build_opener(Redirect)
 def get(url, limit=MAX_BYTES):
     if not allowed(url):
         raise ValueError('server not allowed: ' + url)
-    with opener.open(urllib.request.Request(url, headers={'User-Agent': 'ritual-overlay'}), timeout=60) as r:
+    with opener.open(urllib.request.Request(url, headers={'User-Agent': 'priceoverlay'}), timeout=60) as r:
         data = r.read(limit + 1)
     if len(data) > limit:
         raise ValueError('download too large: ' + url)

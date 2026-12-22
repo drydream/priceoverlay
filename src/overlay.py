@@ -1,4 +1,4 @@
-"""Price labels over the Ritual Favours window in Path of Exile 2. Run: python app.py
+"""Price labels over the Ritual Favours window in Path of Exile 2. Run: python src/app.py
 
 Only looks at screen pixels: no game memory, no game files, no clicks or keys sent to the game.
 """

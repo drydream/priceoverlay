@@ -1,4 +1,4 @@
-"""Ritual Price Overlay: the control window. Run: python app.py
+"""Price Overlay: the control window. Run: python src/app.py
 
 No login, no account data, no game memory or files, no clicks or keys sent to the game.
 """
@@ -16,7 +16,7 @@ import overlay
 import prices
 import update
 
-NAME = 'Ritual Price Overlay'
+NAME = 'Price Overlay'
 REFRESH = 30 * 60       # s between price downloads
 RETRY = 60              # s before the next try after a failed one, and the shortest time between two clicks
 BG, CARD, TEXT, DIM = '#15161b', '#20222a', '#f0ece2', '#9a9da8'
