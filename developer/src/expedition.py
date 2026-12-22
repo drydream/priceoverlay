@@ -16,6 +16,7 @@ TILE, FIRST_X, PITCH, MOST = 33, 73.5, 40.6, 10   # rune tile size, centre of th
 TOP, BOTTOM, EDGE = 148, 692, 552       # part of the page with rows, and where labels start
 CORNER = (548, 98)                      # top right corner of the page, in corner.png: tells that the book is open
 ROW_GAP = 40                            # rows are never closer than this
+DROPS = (0, 115)                        # the book with keyboard, and lower with a controller (measured on a grab)
 WORK = 1200                             # bigger screens are shrunk to this height: as accurate, and much faster
 INK = {34: 20, 35: 22}                  # extra pictures in runes.png: Opulent and Wisdom in black ink
 SEEN, SURE, MARGIN = .5, .62, .05       # scores: a rune is there; mean of a row; lead over the next recipe
@@ -46,7 +47,7 @@ class Book:
         self.ring[round(side * .27):-round(side * .27), round(side * .27):-round(side * .27)] = 0
         c = M.imread(SRC / 'corner.png', cv2.IMREAD_GRAYSCALE)
         self.corner = cv2.resize(c, None, fx=self.k, fy=self.k, interpolation=cv2.INTER_AREA if self.k < 1 else cv2.INTER_CUBIC)
-        self.last, self.shown = None, []
+        self.last, self.shown, self.dy = None, [], 0
 
     def box(self):
         """Part of the game window to grab."""
@@ -54,13 +55,18 @@ class Book:
 
     def area(self):
         """box() in the working picture."""
-        return 0, round(80 * self.k), round(600 * self.k), round((BOTTOM + 10) * self.k)
+        return 0, round(80 * self.k), round(600 * self.k), round((BOTTOM + 10 + max(DROPS)) * self.k)
 
     def open(self, img):
-        x, y = round(CORNER[0] * self.k), round(CORNER[1] * self.k) - self.area()[1]
+        """The book is open; sets self.dy to where it is."""
         h, w = self.corner.shape
-        part = cv2.cvtColor(img[y - 8:y + h + 8, x - 8:x + w + 8], cv2.COLOR_BGR2GRAY)
-        return cv2.matchTemplate(part, self.corner, cv2.TM_CCOEFF_NORMED).max() > .6
+        for dy in DROPS:
+            x, y = round(CORNER[0] * self.k), round((CORNER[1] + dy) * self.k) - self.area()[1]
+            part = cv2.cvtColor(img[y - 8:y + h + 8, x - 8:x + w + 8], cv2.COLOR_BGR2GRAY)
+            if cv2.matchTemplate(part, self.corner, cv2.TM_CCOEFF_NORMED).max() > .6:
+                self.dy = dy
+                return True
+        return False
 
     def column(self, img, n, y0, y1):
         """Scores [rune, y] of every rune in column n, for tile centres y0 to y1 (px in img)."""
@@ -81,7 +87,7 @@ class Book:
 
     def rows(self, img):
         """[(centre y, rewards)] of the rows in the working picture."""
-        y0, y1 = round(TOP * self.k) - self.area()[1], round(BOTTOM * self.k) - self.area()[1]
+        y0, y1 = round((TOP + self.dy) * self.k) - self.area()[1], round((BOTTOM + self.dy) * self.k) - self.area()[1]
         t = self.runes[0].shape[0]
         first = self.column(img, 0, y0 + t / 2, y1 - t / 2).max(0)
         out = []

@@ -34,29 +34,28 @@ def draw(page, labels, size, crop):
 
 def main():
     rd = overlay.Reader(prices.load(offline=True), prices.by_name())
-
-    # Favours: the sample is box() at 1440
-    rd.resize(1440)
-    snip = cv2.imread(str(SAMPLES / 'real0.png'))
-    x0, y0, x1, y1 = rd.box()
-    page = np.zeros((y1, x1, 3), np.uint8)
-    page[y0:y0 + snip.shape[0], x0:x0 + snip.shape[1]] = snip
-    out = [draw(page, rd.favours(snip), round(rd.cell * .27), (x0, y0, x0 + snip.shape[1], y0 + snip.shape[0]))]
-
-    # rune book and Abyss tab: put on a 1080 screen where the tests put them
-    rd.resize(1080)
-    for name, at, read, box in (('book.png', (3, 57), rd.expedition, rd.book.box()), ('abyss.png', (40, 240), rd.stash, rd.abyss.box())):
+    # (picture, sample, screen height it was cut at, its top left there, reader); -pad: the controller UI
+    kbd = (round(overlay.ANCHOR[0] * 4 / 3) - 12, round(overlay.ANCHOR[1] * 4 / 3) - 12)     # the Favours grab box at 1440 when the samples were cut
+    shots = [('favours', 'real0.png', 1440, kbd, 'favours'), ('favours-pad', 'favours-pad.png', 1080, (187, 125), 'favours'),
+             ('expedition', 'book.png', 1080, (3, 57), 'expedition'), ('expedition-pad', 'book-pad.png', 1080, (0, 180), 'expedition'),
+             ('abyss', 'abyss.png', 1080, (40, 240), 'stash'), ('abyss-pad', 'abyss-pad.png', 1080, (210, 90), 'stash'),
+             ('ritual_tab', 'ritual_tab.png', 1080, (92, 134), 'stash'), ('ritual_tab-pad', 'ritual_tab-pad.png', 1080, (314, 176), 'stash'),
+             ('essence', 'essence.png', 1080, (25, 123), 'stash'), ('essence-pad', 'essence-pad.png', 1080, (248, 165), 'stash'),
+             ('delirium', 'delirium.png', 1080, (65, 165), 'stash'), ('delirium-pad', 'delirium-pad.png', 1080, (288, 206), 'stash'),
+             ('expedition_tab', 'expedition_tab.png', 1080, (0, 161), 'stash'), ('expedition_tab-pad', 'expedition_tab-pad.png', 1080, (222, 202), 'stash')]
+    for part, name, h, (x, y), how in shots:
+        rd.resize(h)
         snip = cv2.imread(str(SAMPLES / name))
-        page = np.zeros((1080, 1920, 3), np.uint8)
-        (x, y), (h, w) = at, snip.shape[:2]
-        page[y:y + h, x:x + w] = snip
-        labels = read(page[box[1]:box[3], box[0]:box[2]])
+        page = np.zeros((h, h * 16 // 9, 3), np.uint8)
+        sh, sw = snip.shape[:2]
+        page[y:y + sh, x:x + sw] = snip
+        b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({})}[how]()
+        grab = page[b[1]:b[3], b[0]:b[2]]
+        labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {})}[how](grab)
         assert labels, name
-        out.append(draw(page, labels, round(rd.cell * .27), (x, y, x + w, y + h)))
-
-    for part, img in zip(('favours', 'expedition', 'abyss'), out):
+        img = draw(page, labels, round(rd.cell * .27), (x, y, x + sw, y + sh))
         img.save(ROOT / 'src' / f'example-{part}.png', optimize=True)
-        print(part, img.size)
+        print(part, len(labels), img.size)
 
 
 if __name__ == '__main__':

@@ -85,8 +85,18 @@ def check_real():
         want.update({at: next(k for k in items if items[k].get('unique') and k.startswith(u + ' ')) for at, u in uniq.items()})
     rd = overlay.Reader(items)
     rd.resize(1440)
+
+    def grab(name, move=(0, 0)):
+        """A sample cut at the keyboard window's grab box, put where it sits in today's box(), moved by move at 1080."""
+        snip, (x0, y0, x1, y1) = cv2.imread(f'{HERE}/samples/{name}'), rd.box()
+        img = np.zeros((y1 - y0, x1 - x0, 3), np.uint8)
+        x = round((overlay.ANCHOR[0] + move[0]) * rd.k) - 12 - x0
+        y = round((overlay.ANCHOR[1] + move[1]) * rd.k) - 12 - y0
+        h, w = snip.shape[:2]
+        img[y:y + h, x:x + w] = snip[:y1 - y0 - y, :x1 - x0 - x]
+        return img
     for n, want in enumerate(WANT):     # in order: the hovered cell in 2 keeps its label from 1
-        got = [(c, r, text) for c, r, _, text, _ in rd.read(cv2.imread(f'{HERE}/samples/real{n}.png'))]
+        got = [(c, r, text) for c, r, _, text, _ in rd.read(grab(f'real{n}.png'))]
         exp = []
         for (c, r), w in want.items():      # labels sit on the bottom row of an item
             u = items[w].get('unique')
@@ -95,34 +105,37 @@ def check_real():
     print('real grabs ok:', sum(map(len, WANT)), 'items')
 
     # deferred items lose their colour and must lose their label, not turn into another Omen of the same shape
-    img = cv2.imread(f'{HERE}/samples/real1.png')
+    img = grab('real1.png')
     s, (x0, y0) = round(rd.cell), rd.box()[:2]
     for c, r in ((1, 7), (0, 2), (2, 2)):
         x, y = round(rd.gx + c * rd.cell - x0) + 2, round(rd.gy + r * rd.cell - y0) + 2
         cell = img[y:y + s - 4, x:x + s - 4]
         cell[:] = cv2.cvtColor(cv2.cvtColor(cell, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR) * .6
-    rd.read(cv2.imread(f'{HERE}/samples/real1.png'))
+    rd.read(grab('real1.png'))
     got = {(c, r) for c, r, *_ in rd.read(img)}
     assert not got & {(1, 7), (0, 2), (2, 2)} and len(got) == len(WANT[1]) - 3, got
     print('deferred items ok')
     rd.resize(1080)
-    got = [(c, r) for c, r, *_ in rd.read(cv2.imread(f'{HERE}/samples/deferred.png'))]
+    got = [(c, r) for c, r, *_ in rd.read(grab('deferred.png'))]
     assert (0, 2) not in got and len(got) == 6, got     # the grey shield, rings, pillar and the rest stay unlabelled
     print('real deferred frame ok')
 
 
 def check_abyss():
-    """User's Abyss stash tab: 13 owned items, 7 empty places, and nothing when the picture is elsewhere."""
+    """User's Abyss stash tab: 13 owned items, 8 empty places, also moved as in a folder or the controller UI; nothing on a blank screen."""
     tab = stash.Tab(load(offline=True))
     page = np.zeros((1080, 1920, 3), np.uint8)
     page[240:740, 40:630] = cv2.imread(f'{HERE}/samples/abyss.png')
-    empty = {'Preserved Cranium', 'Ancient Collarbone', 'Altered Collarbone', 'Ancient Rib', 'Preserved Vertebrae', 'Omen of Abyssal Echoes', 'Omen of Light'}
+    empty = {"Kulemak's Invitation", 'Preserved Cranium', 'Ancient Collarbone', 'Altered Collarbone', 'Ancient Rib', 'Preserved Vertebrae', 'Omen of Abyssal Echoes', 'Omen of Light'}
     for h in (900, 1080, 1440, 2160):
         img = cv2.resize(page, None, fx=h / 1080, fy=h / 1080, interpolation=cv2.INTER_AREA if h < 1080 else cv2.INTER_CUBIC)
         tab.resize(h)
-        x0, y0, x1, y1 = tab.box()
-        assert {n for n, _, _ in tab.read(img[y0:y1, x0:x1])} == set(stash.ABYSS) - empty, h
-        assert tab.read(np.roll(img, round(66 * h / 1080), 1)[y0:y1, x0:x1]) == []
+        for dx, dy in ((0, 0), (0, 35), (224, 43), (278, 42)):
+            moved = np.roll(img, (round(dy * h / 1080), round(dx * h / 1080)), (0, 1))
+            assert {n for n, _, _ in tab.read(moved, stash.edges(moved, h / 1080))} == set(stash.ABYSS) - empty, (h, dx, dy)
+            assert tab.shift == (dx, dy) or max(abs(tab.shift[0] - dx), abs(tab.shift[1] - dy)) < 4, (h, tab.shift, dx, dy)
+        blank = np.full_like(img, 40)
+        assert tab.read(blank, stash.edges(blank, h / 1080)) == []
     print('abyss tab ok')
 
 

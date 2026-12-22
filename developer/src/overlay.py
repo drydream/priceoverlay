@@ -1,4 +1,4 @@
-"""Price labels over the Ritual Favours window, the Expedition rune book and the Abyss stash tab in Path of Exile 2. Run: python src/app.py
+"""Price labels over the Ritual Favours window, the Expedition rune book and the special stash tabs in Path of Exile 2. Run: python src/app.py
 
 Only looks at screen pixels: no game memory, no game files, no clicks or keys sent to the game.
 """
@@ -25,6 +25,7 @@ HOTKEY, HOTKEY_NAME = 0x75, 'F6'    # virtual key code
 TICK = 400                          # ms between looks at the screen
 KEY = '#010203'                     # this colour is see-through
 ANCHOR = (283, 137, 40)             # x, y, size at 1080: the round "i" button of the Favours window
+MOVES = ((0, 0), (-84, 42))         # the Favours window with keyboard, and with a controller (measured on a grab)
 
 user32 = ctypes.windll.user32
 user32.GetForegroundWindow.restype = wintypes.HWND
@@ -63,14 +64,16 @@ class Reader:
         """items: prices.load(), names: prices.by_name()"""
         self.items = items
         self.book = expedition.Book(names or {})
-        self.abyss = stash.Tab(items)
+        self.tabs = {stash.PART[t]: stash.Tab(items, places, stash.FRAMES_OWN.get(t, stash.FRAMES)) for t, places in stash.LAYOUT.items()}     # {part: Tab}
         self.divine, self.exalted = items['Divine Orb']['chaos'], items['Exalted Orb']['chaos']
         self.h = None
 
     def resize(self, h):
         self.h = h
         self.book.resize(h)
-        self.abyss.resize(h)
+        for t in self.tabs.values():
+            t.resize(h)
+        self.last = None     # parts, small copy and labels of the last stash grab
         self.k = h / 1080
         self.gx, self.gy, self.cell = M.grid(h)
         sizes = {}
@@ -81,22 +84,36 @@ class Reader:
         n = round(ANCHOR[2] * self.k)
         self.anchor = cv2.resize(a, (n, n), interpolation=cv2.INTER_AREA)
         self.cells, self.hits, self.dim, self.shown = {}, {}, {}, []
+        self.move = MOVES[0]
 
     def box(self):
         """Part of the game window to grab: anchor button down to the last grid row."""
         m = 12
-        return (round(ANCHOR[0] * self.k) - m, round(ANCHOR[1] * self.k) - m,
-                round(self.gx + M.COLS * self.cell) + m, round(self.gy + M.ROWS * self.cell) + m)
+        dx, dy = [min(v) * self.k for v in zip(*MOVES)]
+        ex, ey = [max(v) * self.k for v in zip(*MOVES)]
+        return (round(ANCHOR[0] * self.k + dx) - m, round(ANCHOR[1] * self.k + dy) - m,
+                round(self.gx + ex + M.COLS * self.cell) + m, round(self.gy + ey + M.ROWS * self.cell) + m)
 
     def open(self, img):
+        """The Favours window is open; sets self.move to where it is."""
         n = self.anchor.shape[0] + 24
-        return cv2.matchTemplate(cv2.cvtColor(img[:n, :n], cv2.COLOR_BGR2GRAY), self.anchor, cv2.TM_CCOEFF_NORMED).max() > .7
+        x0, y0 = self.box()[:2]
+        for move in MOVES:
+            x, y = round((ANCHOR[0] + move[0]) * self.k) - 12 - x0, round((ANCHOR[1] + move[1]) * self.k) - 12 - y0
+            part = img[y:y + n, x:x + n]
+            if min(part.shape[:2]) >= self.anchor.shape[0] and \
+                    cv2.matchTemplate(cv2.cvtColor(part, cv2.COLOR_BGR2GRAY), self.anchor, cv2.TM_CCOEFF_NORMED).max() > .7:
+                if move != self.move:
+                    self.move, self.cells, self.hits, self.dim = move, {}, {}, {}
+                return True
+        return False
 
     def read(self, img):
         """[(column, row, width, text, colour)] for a grab of box(), or [] when the Favours window is closed."""
         if not self.open(img):
             return []
         x0, y0 = self.box()[:2]
+        x0, y0 = x0 - self.move[0] * self.k, y0 - self.move[1] * self.k
         s = round(self.cell)
         at = {(c, r): (self.gx + c * self.cell - x0, self.gy + r * self.cell - y0) for r in range(M.ROWS) for c in range(M.COLS)}
         changed = set()
@@ -129,7 +146,9 @@ class Reader:
 
     def favours(self, img):
         """read() as [(x, bottom y, text, colour, anchor)] in the game window."""
-        return [(self.gx + (c + w / 2) * self.cell, self.gy + (r + 1) * self.cell - 1, text, colour, 's') for c, r, w, text, colour in self.read(img)]
+        got = self.read(img)
+        gx, gy = self.gx + self.move[0] * self.k, self.gy + self.move[1] * self.k
+        return [(gx + (c + w / 2) * self.cell, gy + (r + 1) * self.cell - 1, text, colour, 's') for c, r, w, text, colour in got]
 
     def expedition(self, img):
         """The same for the rune book: price of the whole reward, (of one), and its name to compare with the row."""
@@ -148,9 +167,25 @@ class Reader:
             out.append((expedition.EDGE * self.k, y + self.cell * .17, '  /  '.join(parts), colour, 'sw'))
         return out
 
-    def stash(self, img):
-        """The same for the Abyss stash tab: price of one."""
-        return [(x, y, *price_text(self.items[name]['chaos'], self.divine, self.exalted), 's') for name, x, y in self.abyss.read(img)]
+    def stash_box(self, parts):
+        """The left of the game window, where the special stash tabs can be; None when they are all off."""
+        if any(parts.get(p, True) for p in self.tabs):
+            return 0, 0, round(stash.WIDTH * self.k), self.h
+
+    def stash(self, img, parts):
+        """The same for the special stash tabs, img a grab of stash_box(parts): price of one."""
+        small = cv2.resize(img, (96, 90), interpolation=cv2.INTER_AREA).astype(np.int16)
+        if self.last is not None and self.last[0] == tuple(parts.items()) and np.abs(small - self.last[1]).max() < 12:
+            return self.last[2]     # nothing moved
+        e, out = stash.edges(img, self.k), []
+        for p, t in self.tabs.items():
+            if parts.get(p, True):
+                found = t.read(img, e)
+                if found:
+                    out = [(x, y, *price_text(self.items[name]['chaos'], self.divine, self.exalted), 's') for name, x, y in found]
+                    break
+        self.last = tuple(parts.items()), small, out
+        return out
 
     def label(self, hit):
         name, _, gap, other = hit
@@ -174,7 +209,7 @@ class Overlay:
     def __init__(self, root):
         self.reader, self.on, self.shown, self.down, self.next = None, True, None, False, 0
         self.status, self.count = 'nogame', 0
-        self.parts = {}                 # {'favours' | 'expedition' | 'abyss': False} hides that one
+        self.parts = {}                 # {'favours' | 'expedition' | a stash.PART value: False} hides that one
         self.root = tk.Toplevel(root)
         self.root.overrideredirect(True)
         self.root.attributes('-topmost', True, '-transparentcolor', KEY)
@@ -218,9 +253,10 @@ class Overlay:
         if self.reader.h != h:
             self.reader.resize(h)
         rd, labels = self.reader, []
-        for part, b, read in (('favours', rd.box(), rd.favours), ('expedition', rd.book.box(), rd.expedition), ('abyss', rd.abyss.box(), rd.stash)):
-            if not self.parts.get(part, True):
-                continue
+        grabs = [(rd.box(), rd.favours) if self.parts.get('favours', True) else None,
+                 (rd.book.box(), rd.expedition) if self.parts.get('expedition', True) else None,
+                 (rd.stash_box(self.parts), lambda img: rd.stash(img, self.parts)) if rd.stash_box(self.parts) else None]
+        for b, read in filter(None, grabs):
             grab = ImageGrab.grab((x + b[0], y + b[1], x + b[2], y + b[3]), all_screens=True)
             labels = read(cv2.cvtColor(np.array(grab), cv2.COLOR_RGB2BGR))
             if labels:

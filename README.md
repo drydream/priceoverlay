@@ -6,7 +6,9 @@
 
 - **Ritual**: หน้าต่าง Favours
 - **Expedition**: สมุด Runeshape Combinations
-- **Abyss**: แท็บ Abyss ใน Stash
+- **แท็บพิเศษใน Stash**: Abyss, Ritual, Essence, Delirium, Expedition (ตั้งชื่อแท็บอะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้)
+
+ใช้ได้ทั้งเมาส์+คีย์บอร์ดและจอย
 
 ## [⬇ ดาวน์โหลด PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)
 
@@ -18,7 +20,7 @@
 
 1. เปิด `PriceOverlay.exe` ครั้งแรกจะโหลดรูปไอเทมราว 1,100 รูป รอจนขึ้นว่า "พร้อม"
 2. ตั้งเกมเป็น **Windowed Fullscreen**
-3. เปิดหน้าต่าง Favours, สมุด Runeshape Combinations หรือแท็บ Abyss ใน Stash ในเกม ป้ายราคาจะขึ้นเอง
+3. เปิดหน้าต่าง Favours, สมุด Runeshape Combinations หรือแท็บพิเศษใน Stash ในเกม ป้ายราคาจะขึ้นเอง
 
 กด `F6` เพื่อเปิด/ปิดป้าย ติ๊กเลือกได้ว่าจะให้ขึ้นราคาที่ไหนบ้าง ปุ่ม "ดูตัวอย่าง" ข้างแต่ละอันโชว์ภาพว่าป้ายขึ้นหน้าตาแบบไหน ปิดหน้าต่างโปรแกรมคือเลิกใช้
 
@@ -31,7 +33,7 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 ## ความปลอดภัย
 
 - **ไม่มีการล็อกอิน** ไม่ขอรหัสผ่าน ไม่ขอข้อมูลบัญชีเกมหรือ Steam
-- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune และแท็บ Abyss แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
+- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune และ Stash แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
 - ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม ไม่แทรกโค้ดเข้าเกม
 - ไม่กดปุ่มหรือคลิกแทนผู้เล่น
 - ไม่ต้องใช้สิทธิ์ Administrator
@@ -54,7 +56,7 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 ราคาอัปเดตเองทุก 30 นาที ถ้าโหลดไม่ได้จะใช้ราคาชุดล่าสุดและขึ้นเตือนสีแดง
 
-ต้องใช้ Windows 10 (2004) ขึ้นไป ทดสอบกับจอ 16:9 ขนาด 1920x1080 และ 2560x1440
+ต้องใช้ Windows 10 (2004) ขึ้นไป ทดสอบกับจอ 16:9 ขนาด 1600x900 ถึง 3840x2160
 
 ลบโปรแกรม: ลบไฟล์ .exe และโฟลเดอร์ `%LOCALAPPDATA%\PriceOverlay`
 
@@ -62,7 +64,7 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 **[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation. If it does not start, use [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip): extract it and run the .exe inside.
 
-Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss stash tab. Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium and Expedition stash tabs (any tab name, also in a folder), with keyboard or controller UI. Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 

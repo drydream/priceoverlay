@@ -39,7 +39,9 @@ VERSION_TEXT = {'': ('v{old}', CARD, DIM),
                 'new': ('มีเวอร์ชันใหม่ {new} · กดดูว่ามีอะไรใหม่', GOLD, BG),
                 'install': ('กำลังดาวน์โหลด {new} แล้วจะเปิดใหม่เอง...', CARD, DIM),
                 'failed': ('อัปเดตไม่ได้ · กดเพื่อเปิดหน้าดาวน์โหลด', RED, BG)}
-PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'))
+PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'),
+         ('ritual_tab', 'แท็บ Ritual ใน Stash'), ('essence', 'แท็บ Essence ใน Stash'), ('delirium', 'แท็บ Delirium ใน Stash'),
+         ('expedition_tab', 'แท็บ Expedition ใน Stash'))
 
 
 class App:
@@ -124,8 +126,17 @@ class App:
     def show_example(self, part):
         """A picture of what the labels look like on that part, until the user closes it. One at a time."""
         w = self.window('ตัวอย่าง: ' + dict(PARTS)[part])
-        w.picture = tk.PhotoImage(file=str(pathlib.Path(__file__).parent / f'example-{part}.png'))     # kept, or Tk shows nothing
-        tk.Label(w, image=w.picture, bg=BG).pack()
+        row = tk.Frame(w, bg=BG)
+        row.pack()
+        w.pictures = []     # kept, or Tk shows nothing
+        for ui, name in (('', 'เมาส์ + คีย์บอร์ด'), ('-pad', 'จอย')):
+            f = pathlib.Path(__file__).parent / f'example-{part}{ui}.png'
+            if f.exists():
+                col = tk.Frame(row, bg=BG, padx=4)
+                col.pack(side='left', anchor='n')
+                tk.Label(col, text=name, bg=BG, fg=GOLD, font=('Segoe UI', 10, 'bold')).pack(pady=(0, 4))
+                w.pictures.append(tk.PhotoImage(file=str(f)))
+                tk.Label(col, image=w.pictures[-1], bg=BG).pack()
         tk.Label(w, text='ป้ายราคาจะขึ้นทับแบบนี้ ราคาในภาพเป็นตัวอย่าง', bg=BG, fg=DIM, font=('Segoe UI', 9)).pack(pady=(8, 4))
         self.button(w, 'ปิด', w.destroy)
 

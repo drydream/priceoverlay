@@ -1,0 +1,1620 @@
+{
+"Abyss": {
+"Omen of Abyssal Echoes": [
+101,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of the Sovereign": [
+168,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of the Liege": [
+234,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of the Blackblooded": [
+300,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of Putrefaction": [
+366,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of Light": [
+433,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of Sinistral Necromancy": [
+499,
+674,
+53,
+0,
+true,
+53
+],
+"Omen of Dextral Necromancy": [
+565,
+674,
+53,
+0,
+true,
+53
+],
+"Gnawed Jawbone": [
+267,
+377,
+53,
+0,
+true,
+53
+],
+"Preserved Jawbone": [
+333,
+377,
+53,
+0,
+true,
+53
+],
+"Ancient Jawbone": [
+398,
+377,
+53,
+0,
+true,
+53
+],
+"Gnawed Rib": [
+267,
+509,
+53,
+0,
+true,
+53
+],
+"Preserved Rib": [
+333,
+509,
+53,
+0,
+true,
+53
+],
+"Ancient Rib": [
+398,
+509,
+53,
+0,
+true,
+53
+],
+"Gnawed Collarbone": [
+234,
+443,
+53,
+0,
+true,
+53
+],
+"Preserved Collarbone": [
+300,
+443,
+53,
+0,
+true,
+53
+],
+"Ancient Collarbone": [
+366,
+443,
+53,
+0,
+true,
+53
+],
+"Preserved Cranium": [
+333,
+311,
+53,
+0,
+true,
+53
+],
+"Preserved Vertebrae": [
+333,
+576,
+53,
+0,
+true,
+53
+],
+"Altered Collarbone": [
+433,
+443,
+53,
+0,
+true,
+53
+],
+"Kulemak's Invitation": [
+333,
+210,
+53,
+0,
+true,
+53
+]
+},
+"Ritual": {
+"An Audience with the King": [
+233,
+179,
+53,
+0,
+true,
+53
+],
+"Omen of Sinistral Coronation": [
+44,
+207,
+41,
+0,
+false,
+41
+],
+"Omen of Dextral Coronation": [
+44,
+261,
+41,
+0,
+false,
+41
+],
+"Omen of Corruption": [
+44,
+423,
+41,
+0,
+false,
+41
+],
+"Omen of Sinistral Alchemy": [
+44,
+315,
+41,
+0,
+false,
+41
+],
+"Omen of Dextral Alchemy": [
+44,
+369,
+41,
+0,
+false,
+41
+],
+"Omen of Sinistral Exaltation": [
+137,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Dextral Exaltation": [
+198,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Greater Exaltation": [
+259,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Sinistral Annulment": [
+154,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of Dextral Annulment": [
+215,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of Greater Annulment": [
+44,
+478,
+41,
+0,
+false,
+41
+],
+"Omen of Sinistral Erasure": [
+347,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Dextral Erasure": [
+408,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Whittling": [
+468,
+369,
+53,
+0,
+true,
+53
+],
+"Omen of Resurgence": [
+137,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of Amelioration": [
+198,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of Refreshment": [
+259,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of the Hunt": [
+347,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of Answered Prayers": [
+408,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of Secret Compartments": [
+468,
+707,
+53,
+0,
+true,
+53
+],
+"Omen of Reinforcements": [
+529,
+707,
+53,
+0,
+true,
+53
+],
+"Petition Splinter": [
+138,
+179,
+53,
+0,
+false,
+53
+],
+"Omen of Homogenising Exaltation": [
+168,
+430,
+53,
+0,
+true,
+53
+],
+"Omen of Homogenising Coronation": [
+232,
+281,
+53,
+0,
+true,
+53
+],
+"Omen of Gambling": [
+378,
+281,
+53,
+0,
+true,
+53
+],
+"Omen of Bartering": [
+439,
+281,
+53,
+0,
+true,
+53
+],
+"Omen of the Blessed": [
+452,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of Sanctification": [
+512,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of Chance": [
+303,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of the Ancients": [
+364,
+517,
+53,
+0,
+true,
+53
+],
+"Omen of Chaotic Rarity": [
+347,
+430,
+53,
+0,
+true,
+53
+],
+"Omen of Chaotic Quantity": [
+408,
+430,
+53,
+0,
+true,
+53
+],
+"Omen of Chaotic Monsters": [
+468,
+430,
+53,
+0,
+true,
+53
+],
+"Omen of Dextral Crystallisation": [
+154,
+605,
+53,
+0,
+true,
+53
+],
+"Omen of Sinistral Crystallisation": [
+215,
+605,
+53,
+0,
+true,
+53
+],
+"Omen of Catalysing Exaltation": [
+228,
+430,
+53,
+0,
+true,
+53
+],
+"Call of the Shadows": [
+434,
+179,
+53,
+0,
+true,
+53
+],
+"Omen of Chaotic Effectiveness": [
+529,
+430,
+53,
+0,
+true,
+53
+]
+},
+"Essence": {
+"Essence of the Body": [
+124,
+170,
+47,
+0,
+true,
+47
+],
+"Essence of the Mind": [
+124,
+231,
+47,
+0,
+true,
+47
+],
+"Essence of Enhancement": [
+124,
+292,
+47,
+0,
+true,
+47
+],
+"Essence of Abrasion": [
+485,
+231,
+47,
+0,
+true,
+47
+],
+"Essence of Flames": [
+124,
+352,
+47,
+0,
+true,
+47
+],
+"Essence of Ice": [
+124,
+474,
+47,
+0,
+true,
+47
+],
+"Essence of Electricity": [
+124,
+596,
+47,
+0,
+true,
+47
+],
+"Essence of Ruin": [
+124,
+718,
+47,
+0,
+true,
+47
+],
+"Essence of Battle": [
+485,
+535,
+47,
+0,
+true,
+47
+],
+"Essence of Sorcery": [
+485,
+292,
+47,
+0,
+true,
+47
+],
+"Essence of Haste": [
+485,
+352,
+47,
+0,
+true,
+47
+],
+"Essence of the Infinite": [
+485,
+596,
+47,
+0,
+true,
+47
+],
+"Greater Essence of the Body": [
+178,
+170,
+47,
+0,
+true,
+47
+],
+"Greater Essence of the Mind": [
+178,
+231,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Enhancement": [
+178,
+292,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Abrasion": [
+539,
+231,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Flames": [
+178,
+352,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Ice": [
+178,
+474,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Electricity": [
+178,
+596,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Ruin": [
+178,
+718,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Battle": [
+539,
+535,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Sorcery": [
+539,
+292,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Haste": [
+539,
+352,
+47,
+0,
+true,
+47
+],
+"Greater Essence of the Infinite": [
+539,
+596,
+47,
+0,
+true,
+47
+],
+"Essence of Hysteria": [
+307,
+596,
+47,
+0,
+true,
+47
+],
+"Essence of Delirium": [
+307,
+657,
+47,
+0,
+true,
+47
+],
+"Essence of Horror": [
+361,
+596,
+47,
+0,
+true,
+47
+],
+"Essence of Insanity": [
+361,
+657,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of the Body": [
+70,
+170,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of the Mind": [
+70,
+231,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Enhancement": [
+70,
+292,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Abrasion": [
+431,
+231,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Flames": [
+70,
+352,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Ice": [
+70,
+474,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Electricity": [
+70,
+596,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Ruin": [
+70,
+718,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Battle": [
+431,
+535,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Sorcery": [
+431,
+292,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Haste": [
+431,
+352,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of the Infinite": [
+431,
+596,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of the Body": [
+236,
+170,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of the Mind": [
+236,
+231,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Enhancement": [
+236,
+292,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Abrasion": [
+597,
+231,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Flames": [
+236,
+352,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Ice": [
+236,
+474,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Electricity": [
+236,
+596,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Ruin": [
+236,
+718,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Battle": [
+597,
+535,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Sorcery": [
+597,
+292,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Haste": [
+597,
+352,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of the Infinite": [
+597,
+596,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Seeking": [
+431,
+474,
+47,
+0,
+true,
+47
+],
+"Essence of Seeking": [
+485,
+474,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Seeking": [
+539,
+474,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Seeking": [
+597,
+474,
+47,
+0,
+true,
+47
+],
+"Essence of the Abyss": [
+307,
+718,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Insulation": [
+70,
+413,
+47,
+0,
+true,
+47
+],
+"Essence of Insulation": [
+124,
+413,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Insulation": [
+178,
+413,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Insulation": [
+236,
+413,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Thawing": [
+70,
+535,
+47,
+0,
+true,
+47
+],
+"Essence of Thawing": [
+124,
+535,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Thawing": [
+178,
+535,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Thawing": [
+236,
+535,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Grounding": [
+70,
+657,
+47,
+0,
+true,
+47
+],
+"Essence of Grounding": [
+124,
+657,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Grounding": [
+178,
+657,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Grounding": [
+236,
+657,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Alacrity": [
+431,
+413,
+47,
+0,
+true,
+47
+],
+"Essence of Alacrity": [
+485,
+413,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Alacrity": [
+539,
+413,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Alacrity": [
+597,
+413,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Opulence": [
+431,
+657,
+47,
+0,
+true,
+47
+],
+"Essence of Opulence": [
+485,
+657,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Opulence": [
+539,
+657,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Opulence": [
+597,
+657,
+47,
+0,
+true,
+47
+],
+"Lesser Essence of Command": [
+431,
+170,
+47,
+0,
+true,
+47
+],
+"Essence of Command": [
+485,
+170,
+47,
+0,
+true,
+47
+],
+"Greater Essence of Command": [
+539,
+170,
+47,
+0,
+true,
+47
+],
+"Perfect Essence of Command": [
+597,
+170,
+47,
+0,
+true,
+47
+],
+"Essence of the Breach": [
+361,
+718,
+47,
+0,
+true,
+47
+]
+},
+"Delirium": {
+"Simulacrum Splinter": [
+295,
+210,
+53,
+0,
+true,
+53
+],
+"Simulacrum": [
+376,
+210,
+53,
+0,
+true,
+53
+],
+"Diluted Liquid Ire": [
+111,
+352,
+53,
+0,
+true,
+53
+],
+"Diluted Liquid Guilt": [
+178,
+352,
+53,
+0,
+true,
+53
+],
+"Diluted Liquid Greed": [
+246,
+352,
+53,
+0,
+true,
+53
+],
+"Liquid Paranoia": [
+145,
+419,
+53,
+0,
+true,
+53
+],
+"Liquid Envy": [
+212,
+419,
+53,
+0,
+true,
+53
+],
+"Liquid Disgust": [
+422,
+352,
+53,
+0,
+true,
+53
+],
+"Liquid Despair": [
+489,
+352,
+53,
+0,
+true,
+53
+],
+"Concentrated Liquid Fear": [
+557,
+352,
+53,
+0,
+true,
+53
+],
+"Concentrated Liquid Suffering": [
+456,
+419,
+53,
+0,
+true,
+53
+],
+"Concentrated Liquid Isolation": [
+523,
+419,
+53,
+0,
+true,
+53
+],
+"Ancient Diluted Liquid Ire": [
+111,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Diluted Liquid Guilt": [
+178,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Diluted Liquid Greed": [
+246,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Liquid Paranoia": [
+145,
+571,
+53,
+0,
+true,
+53
+],
+"Ancient Liquid Envy": [
+212,
+571,
+53,
+0,
+true,
+53
+],
+"Ancient Liquid Disgust": [
+422,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Liquid Despair": [
+489,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Concentrated Liquid Fear": [
+557,
+504,
+53,
+0,
+true,
+53
+],
+"Ancient Concentrated Liquid Suffering": [
+456,
+571,
+53,
+0,
+true,
+53
+],
+"Ancient Concentrated Liquid Isolation": [
+523,
+571,
+53,
+0,
+true,
+53
+],
+"Potent Liquid Melancholy": [
+124,
+659,
+53,
+0,
+true,
+53
+],
+"Potent Liquid Ferocity": [
+194,
+659,
+53,
+0,
+true,
+53
+],
+"Potent Liquid Contempt": [
+264,
+659,
+53,
+0,
+true,
+53
+],
+"Ancient Potent Liquid Melancholy": [
+401,
+659,
+53,
+0,
+true,
+53
+],
+"Ancient Potent Liquid Ferocity": [
+471,
+659,
+53,
+0,
+true,
+53
+],
+"Ancient Potent Liquid Contempt": [
+540,
+659,
+53,
+0,
+true,
+53
+],
+"Raven's Reflection": [
+334,
+277,
+53,
+0,
+true,
+53
+]
+},
+"Expedition": {
+"Verisium": [
+233,
+430,
+55,
+0,
+true,
+47
+],
+"Exceptional Verisium": [
+301,
+430,
+55,
+0,
+true,
+47
+],
+"Medved's Crest of the Circle": [
+233,
+497,
+55,
+0,
+true,
+47
+],
+"Vorana's Crest of the Scythe": [
+301,
+497,
+55,
+0,
+true,
+47
+],
+"Uhtred's Crest of the Chalice": [
+368,
+497,
+55,
+0,
+true,
+47
+],
+"Olroth's Crest of the Sun": [
+436,
+497,
+55,
+0,
+true,
+47
+],
+"Runic Alloy": [
+132,
+571,
+55,
+0,
+true,
+47
+],
+"Adaptive Alloy": [
+199,
+571,
+55,
+0,
+true,
+47
+],
+"Protective Alloy": [
+267,
+571,
+55,
+0,
+true,
+47
+],
+"Expansive Alloy": [
+335,
+571,
+55,
+0,
+true,
+47
+],
+"Swift Alloy": [
+402,
+571,
+55,
+0,
+true,
+47
+],
+"Cyclonic Alloy": [
+470,
+571,
+55,
+0,
+true,
+47
+],
+"Prismatic Alloy": [
+537,
+571,
+55,
+0,
+true,
+47
+],
+"Mystic Alloy": [
+166,
+639,
+55,
+0,
+true,
+47
+],
+"Sovereign Alloy": [
+233,
+639,
+55,
+0,
+true,
+47
+],
+"Celestial Alloy": [
+301,
+639,
+55,
+0,
+true,
+47
+],
+"Transcendent Alloy": [
+368,
+639,
+55,
+0,
+true,
+47
+],
+"The Runebinder's Alloy": [
+436,
+639,
+55,
+0,
+true,
+47
+],
+"The Runefather's Alloy": [
+504,
+639,
+55,
+0,
+true,
+47
+],
+"Expedition Logbook": [
+199,
+206,
+55,
+0,
+true,
+47
+],
+"Aldur's Saga": [
+45,
+206,
+55,
+0,
+false,
+47
+],
+"Medved's Saga": [
+267,
+206,
+55,
+0,
+true,
+47
+],
+"Vorana's Saga": [
+335,
+206,
+55,
+0,
+true,
+47
+],
+"Uhtred's Saga": [
+402,
+206,
+55,
+0,
+true,
+47
+],
+"Olroth's Saga": [
+470,
+206,
+55,
+0,
+true,
+47
+],
+"Blazing Flux": [
+233,
+713,
+55,
+0,
+true,
+47
+],
+"Chilling Flux": [
+301,
+713,
+55,
+0,
+true,
+47
+],
+"Crackling Flux": [
+368,
+713,
+55,
+0,
+true,
+47
+],
+"Void Flux": [
+436,
+713,
+55,
+0,
+true,
+47
+],
+"Liquid Verisium": [
+436,
+430,
+55,
+0,
+true,
+47
+]
+}
+}
