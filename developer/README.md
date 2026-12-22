@@ -7,4 +7,5 @@
 - **สร้าง exe**: ดับเบิลคลิก `build.bat` ได้ `PriceOverlay.exe` ที่โฟลเดอร์นอกสุด พร้อมค่า SHA256
 - **เปิดจากโค้ด**: `pip install -r src/requirements.txt` แล้ว `python src/app.py`
 - **หลังแพตช์เกม**: `python tools/expedition.py <โฟลเดอร์ game-data>` สร้าง `src/runes.png` กับ `src/recipes.json` ใหม่ (ต้องมี node กับตารางที่ส่งออกด้วย pathofexile-dat)
+- **ภาพตัวอย่าง** (ปุ่ม "ดูตัวอย่าง"): `python tools/examples.py` สร้าง `src/example-*.png` จากภาพใน `tests/samples` พร้อมป้ายราคาปัจจุบัน
 - **เทสต์**: `python src/prices.py` หนึ่งครั้ง แล้ว `python tests/test_match.py`

@@ -11,7 +11,7 @@ import time
 
 import prices
 
-VERSION = '1.1.0'       # the release tag must be the same with a v in front
+VERSION = '1.2.0'       # the release tag must be the same with a v in front
 REPO = 'drydream/priceoverlay'
 PAGE = f'https://github.com/{REPO}/releases/latest'
 ASSET = 'PriceOverlay.exe'
@@ -29,7 +29,7 @@ def number(tag):
 
 
 def check():
-    """{tag, url, sha256} of a newer release, or None."""
+    """{tag, url, sha256, notes} of a newer release, or None."""
     try:
         r = json.loads(prices.get(f'https://api.github.com/repos/{REPO}/releases/latest'))
     except prices.HTTPError as e:
@@ -39,7 +39,8 @@ def check():
     if number(r['tag_name']) <= number(VERSION):
         return None
     a = next(a for a in r['assets'] if a['name'] == ASSET)
-    return {'tag': r['tag_name'], 'url': a['browser_download_url'], 'sha256': a['digest'].removeprefix('sha256:')}
+    return {'tag': r['tag_name'], 'url': a['browser_download_url'], 'sha256': a['digest'].removeprefix('sha256:'),
+            'notes': re.sub(r'\*\*|`|^#+ ', '', r.get('body') or '', flags=re.M).replace('\r', '').strip()[:1500]}      # as plain text
 
 
 def install(new):

@@ -27,8 +27,8 @@ SAFE = ('✓ ไม่มีการล็อกอิน ไม่ขอรห
         '✓ ไม่กดปุ่มหรือคลิกแทนผู้เล่น')
 STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ F6 เพื่อเปิด', DIM),
           'nogame': ('พร้อม รอเปิดเกม', 'เปิด Path of Exile 2 แบบ Windowed Fullscreen', GOLD),
-          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours หรือสมุด rune', GREEN),
-          'wait': ('พร้อม', 'เปิด Favours (Ritual) หรือสมุด rune (Expedition)', GREEN),
+          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune หรือแท็บ Abyss', GREEN),
+          'wait': ('พร้อม', 'เปิด Favours, สมุด rune หรือแท็บ Abyss ใน Stash', GREEN),
           'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
@@ -36,9 +36,10 @@ VERSION_TEXT = {'': ('v{old}', CARD, DIM),
                 'check': ('v{old} · กำลังเช็กเวอร์ชันใหม่...', CARD, DIM),
                 'latest': ('v{old} ล่าสุดแล้ว · กดเพื่อเช็กอีกครั้ง', CARD, TEXT),
                 'unknown': ('v{old} · เช็กเวอร์ชันไม่ได้ กดเพื่อลองใหม่', CARD, TEXT),
-                'new': ('มีเวอร์ชันใหม่ {new} · กดเพื่ออัปเดต', GOLD, BG),
+                'new': ('มีเวอร์ชันใหม่ {new} · กดดูว่ามีอะไรใหม่', GOLD, BG),
                 'install': ('กำลังดาวน์โหลด {new} แล้วจะเปิดใหม่เอง...', CARD, DIM),
                 'failed': ('อัปเดตไม่ได้ · กดเพื่อเปิดหน้าดาวน์โหลด', RED, BG)}
+PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'))
 
 
 class App:
@@ -51,6 +52,7 @@ class App:
         self.new, self.version = None, ''     # newer release, and what the version button is doing: see VERSION_TEXT
         self.build()
         self.overlay = overlay.Overlay(root)
+        self.overlay.parts = {k: v.get() for k, v in self.parts.items()}
         threading.Thread(target=update.clean, daemon=True).start()
         self.poll()
 
@@ -73,7 +75,19 @@ class App:
         self.head = self.text(card, 15, TEXT, True)
         self.sub = self.text(card, 10, DIM)
         self.switch = tk.Button(r, command=self.toggle, font=('Segoe UI', 12, 'bold'), relief='flat', bd=0, pady=9, cursor='hand2')
-        self.switch.pack(fill='x', pady=(12, 14))
+        self.switch.pack(fill='x', pady=(12, 6))
+        self.text(r, 10, DIM, value='แสดงราคาที่')
+        shown = settings().get('show', {})
+        self.parts, self.example = {}, None
+        for k, name in PARTS:
+            v = self.parts[k] = tk.BooleanVar(value=shown.get(k, True) is not False)
+            row = tk.Frame(r, bg=BG)
+            row.pack(fill='x', pady=1)
+            tk.Checkbutton(row, text=name, variable=v, command=self.pick_parts, font=('Segoe UI', 10), anchor='w', bg=BG, fg=TEXT,
+                           selectcolor=CARD, activebackground=BG, activeforeground=TEXT, bd=0, cursor='hand2').pack(side='left')
+            tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
+                      bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
+        tk.Frame(r, bg=BG, height=8).pack()
 
         self.text(r, 10, DIM, value='ลีก')
         self.box = ttk.Combobox(r, state='disabled', font=('Segoe UI', 10), width=38)
@@ -99,12 +113,32 @@ class App:
     def toggle(self):
         self.overlay.toggle()
 
+    def pick_parts(self):
+        self.overlay.parts = {k: v.get() for k, v in self.parts.items()}
+        self.overlay.next = 0
+        save_settings(show=self.overlay.parts)
+
+    def show_example(self, part):
+        """A picture of what the labels look like on that part, until the user closes it. One at a time."""
+        if self.example and self.example.winfo_exists():
+            self.example.destroy()
+        w = self.example = tk.Toplevel(self.root, bg=BG, padx=12, pady=12)
+        w.title('ตัวอย่าง: ' + dict(PARTS)[part])
+        w.resizable(False, False)
+        w.picture = tk.PhotoImage(file=str(pathlib.Path(__file__).parent / f'example-{part}.png'))     # kept, or Tk shows nothing
+        tk.Label(w, image=w.picture, bg=BG).pack()
+        tk.Label(w, text='ป้ายราคาจะขึ้นทับแบบนี้ ราคาในภาพเป็นตัวอย่าง', bg=BG, fg=DIM, font=('Segoe UI', 9)).pack(pady=(8, 4))
+        tk.Button(w, text='ปิด', command=w.destroy, font=('Segoe UI', 11, 'bold'), relief='flat', bd=0, pady=6,
+                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x')
+        w.geometry(f'+{self.root.winfo_rootx() + self.root.winfo_width() + 8}+{self.root.winfo_rooty()}')
+
     def click_version(self):
-        if self.version == 'failed' or self.version == 'new' and not update.SINGLE:
+        if self.version == 'failed' or self.version == 'new' and not update.SINGLE:     # that page has the notes too
             webbrowser.open(update.PAGE)
         elif self.version == 'new':
-            self.version = 'install'
-            threading.Thread(target=self.install, daemon=True).start()
+            if messagebox.askyesno(f'{NAME} {self.new["tag"]}', f'มีอะไรใหม่ใน {self.new["tag"]}\n\n{self.new["notes"] or "ไม่มีรายละเอียด"}\n\nอัปเดตเลยไหม?', parent=self.root):
+                self.version = 'install'
+                threading.Thread(target=self.install, daemon=True).start()
         else:
             self.check_version()
 
@@ -134,7 +168,7 @@ class App:
         if slug != self.league:
             self.league = slug
             self.overlay.reader = None      # never show prices of the other league
-            prices.save(prices.DIR / 'settings.json', json.dumps({'league': slug}).encode())
+            save_settings(league=slug)
             self.start()
 
     def start(self):
@@ -217,12 +251,21 @@ def put(widget, **new):
         widget.configure(**new)
 
 
+def settings():
+    try:
+        s = json.loads((prices.DIR / 'settings.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return s if isinstance(s, dict) else {}
+
+
+def save_settings(**new):
+    prices.save(prices.DIR / 'settings.json', json.dumps({**settings(), **new}).encode())
+
+
 def pick(names):
     """The league the user chose last time while it still runs, else the current softcore one."""
-    try:
-        saved = json.loads((prices.DIR / 'settings.json').read_text(encoding='utf-8'))['league']
-    except (OSError, ValueError, KeyError, TypeError):
-        saved = None
+    saved = settings().get('league')
     known = list((names or {'': prices.LEAGUE}).values())
     # league list down: trust the saved one only if we have its prices, which also proves it is a real slug
     if saved in known or not names and isinstance(saved, str) and saved.isalnum() and prices.price_file(saved).exists():

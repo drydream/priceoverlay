@@ -1,4 +1,4 @@
-"""Price labels over the Ritual Favours window and the Expedition rune book in Path of Exile 2. Run: python src/app.py
+"""Price labels over the Ritual Favours window, the Expedition rune book and the Abyss stash tab in Path of Exile 2. Run: python src/app.py
 
 Only looks at screen pixels: no game memory, no game files, no clicks or keys sent to the game.
 """
@@ -18,6 +18,7 @@ from PIL import ImageGrab
 
 import expedition
 import match as M
+import stash
 
 TITLE = 'Path of Exile 2'
 HOTKEY, HOTKEY_NAME = 0x75, 'F6'    # virtual key code
@@ -62,12 +63,14 @@ class Reader:
         """items: prices.load(), names: prices.by_name()"""
         self.items = items
         self.book = expedition.Book(names or {})
+        self.abyss = stash.Tab(items)
         self.divine, self.exalted = items['Divine Orb']['chaos'], items['Exalted Orb']['chaos']
         self.h = None
 
     def resize(self, h):
         self.h = h
         self.book.resize(h)
+        self.abyss.resize(h)
         self.k = h / 1080
         self.gx, self.gy, self.cell = M.grid(h)
         sizes = {}
@@ -145,6 +148,10 @@ class Reader:
             out.append((expedition.EDGE * self.k, y + self.cell * .17, '  /  '.join(parts), colour, 'sw'))
         return out
 
+    def stash(self, img):
+        """The same for the Abyss stash tab: price of one."""
+        return [(x, y, *price_text(self.items[name]['chaos'], self.divine, self.exalted), 's') for name, x, y in self.abyss.read(img)]
+
     def label(self, hit):
         name, _, gap, other = hit
         it = self.items[name]
@@ -167,6 +174,7 @@ class Overlay:
     def __init__(self, root):
         self.reader, self.on, self.shown, self.down, self.next = None, True, None, False, 0
         self.status, self.count = 'nogame', 0
+        self.parts = {}                 # {'favours' | 'expedition' | 'abyss': False} hides that one
         self.root = tk.Toplevel(root)
         self.root.overrideredirect(True)
         self.root.attributes('-topmost', True, '-transparentcolor', KEY)
@@ -209,8 +217,10 @@ class Overlay:
         x, y, w, h = rect
         if self.reader.h != h:
             self.reader.resize(h)
-        rd = self.reader
-        for b, read in ((rd.box(), rd.favours), (rd.book.box(), rd.expedition)):
+        rd, labels = self.reader, []
+        for part, b, read in (('favours', rd.box(), rd.favours), ('expedition', rd.book.box(), rd.expedition), ('abyss', rd.abyss.box(), rd.stash)):
+            if not self.parts.get(part, True):
+                continue
             grab = ImageGrab.grab((x + b[0], y + b[1], x + b[2], y + b[3]), all_screens=True)
             labels = read(cv2.cvtColor(np.array(grab), cv2.COLOR_RGB2BGR))
             if labels:

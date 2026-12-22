@@ -20,6 +20,7 @@ import expedition
 import match as M
 import overlay
 import prices
+import stash
 import update
 from prices import load
 
@@ -110,6 +111,21 @@ def check_real():
     print('real deferred frame ok')
 
 
+def check_abyss():
+    """User's Abyss stash tab: 13 owned items, 7 empty places, and nothing when the picture is elsewhere."""
+    tab = stash.Tab(load(offline=True))
+    page = np.zeros((1080, 1920, 3), np.uint8)
+    page[240:740, 40:630] = cv2.imread(f'{HERE}/samples/abyss.png')
+    empty = {'Preserved Cranium', 'Ancient Collarbone', 'Altered Collarbone', 'Ancient Rib', 'Preserved Vertebrae', 'Omen of Abyssal Echoes', 'Omen of Light'}
+    for h in (900, 1080, 1440, 2160):
+        img = cv2.resize(page, None, fx=h / 1080, fy=h / 1080, interpolation=cv2.INTER_AREA if h < 1080 else cv2.INTER_CUBIC)
+        tab.resize(h)
+        x0, y0, x1, y1 = tab.box()
+        assert {n for n, _, _ in tab.read(img[y0:y1, x0:x1])} == set(stash.ABYSS) - empty, h
+        assert tab.read(np.roll(img, round(66 * h / 1080), 1)[y0:y1, x0:x1]) == []
+    print('abyss tab ok')
+
+
 def check_book():
     """The Expedition book: a real grab at several screen heights, then every recipe drawn on a page."""
     cv2.setNumThreads(1)
@@ -191,7 +207,7 @@ def check_update():
     sha = hashlib.sha256(exe).hexdigest()
 
     def release(tag):
-        body = {'tag_name': tag, 'assets': [{'name': update.ASSET, 'browser_download_url': good, 'digest': 'sha256:' + sha}]}
+        body = {'tag_name': tag, 'body': '## New\r\n- **Abyss** `tab`', 'assets': [{'name': update.ASSET, 'browser_download_url': good, 'digest': 'sha256:' + sha}]}
         prices.get = lambda url, limit=0: json.dumps(body).encode() if 'api.github.com' in url else exe
         return update.check()
 
@@ -199,6 +215,7 @@ def check_update():
         assert release('v' + update.VERSION) is None and release('v0.9.9') is None and release('nightly') is None
         assert update.number('v1.10.0') > update.number('v1.9.0')
         new = release('v9.0.0')
+        assert new['notes'] == 'New\n- Abyss tab'
         with tempfile.TemporaryDirectory() as d:
             update.EXE, update.OLD, update.NEW = (pathlib.Path(d, n) for n in ('a.exe', 'a.old', 'a.new'))
             update.EXE.write_bytes(b'old program')
@@ -220,10 +237,11 @@ if __name__ == '__main__':
     check_download()
     check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real, book = ex.submit(check_real), ex.submit(check_book)
+        real, book, abyss = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
         real.result()
         book.result()
+        abyss.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])
     print('all ok')
