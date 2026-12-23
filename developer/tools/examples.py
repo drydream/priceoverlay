@@ -42,7 +42,9 @@ def main():
              ('ritual_tab', 'ritual_tab.png', 1080, (92, 134), 'stash'), ('ritual_tab-pad', 'ritual_tab-pad.png', 1080, (314, 176), 'stash'),
              ('essence', 'essence.png', 1080, (25, 123), 'stash'), ('essence-pad', 'essence-pad.png', 1080, (248, 165), 'stash'),
              ('delirium', 'delirium.png', 1080, (65, 165), 'stash'), ('delirium-pad', 'delirium-pad.png', 1080, (288, 206), 'stash'),
-             ('expedition_tab', 'expedition_tab.png', 1080, (0, 161), 'stash'), ('expedition_tab-pad', 'expedition_tab-pad.png', 1080, (222, 202), 'stash')]
+             ('expedition_tab', 'expedition_tab.png', 1080, (0, 161), 'stash'), ('expedition_tab-pad', 'expedition_tab-pad.png', 1080, (222, 202), 'stash'),
+             ('fragment', 'fragment.png', 1440, (40, 287), 'stash'), ('fragment-pad', 'fragment-pad.png', 1440, (337, 343), 'stash'),
+             ('rune', 'rune.png', 1440, (30, 240), 'stash'), ('rune-pad', 'rune-pad.png', 1440, (330, 296), 'stash')]
     for part, name, h, (x, y), how in shots:
         rd.resize(h)
         snip = cv2.imread(str(SAMPLES / name))

@@ -6,7 +6,7 @@
 
 - **Ritual**: หน้าต่าง Favours
 - **Expedition**: สมุด Runeshape Combinations
-- **แท็บพิเศษใน Stash**: Abyss, Ritual, Essence, Delirium, Expedition (ตั้งชื่อแท็บอะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้)
+- **แท็บพิเศษใน Stash**: Abyss, Ritual, Essence, Delirium, Expedition, Fragment, Rune (ตั้งชื่อแท็บอะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้)
 
 ใช้ได้ทั้งเมาส์+คีย์บอร์ดและจอย
 
@@ -64,7 +64,7 @@ Windows อาจขึ้น "Windows protected your PC" เพราะไฟ�
 
 **[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation. If it does not start, use [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip): extract it and run the .exe inside.
 
-Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium and Expedition stash tabs (any tab name, also in a folder), with keyboard or controller UI. Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium, Expedition, Fragment and Rune stash tabs (any tab name, also in a folder), with keyboard or controller UI. Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 

@@ -11,7 +11,7 @@ import time
 
 import prices
 
-VERSION = '1.3.0'       # the release tag must be the same with a v in front
+VERSION = '1.4.0'       # the release tag must be the same with a v in front
 REPO = 'drydream/priceoverlay'
 PAGE = f'https://github.com/{REPO}/releases/latest'
 ASSET = 'PriceOverlay.exe'

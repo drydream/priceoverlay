@@ -139,6 +139,74 @@ def check_abyss():
     print('abyss tab ok')
 
 
+def check_fragment():
+    """User's Fragment stash tab: 7 owned items, one of them 2x2 places big, also moved as in a folder or the controller UI; no other tab reads as it."""
+    tab = stash.Tab(load(offline=True), stash.LAYOUT['Fragment'])
+    page = np.zeros((1440, 2560, 3), np.uint8)     # cut at 1440: the empty Origin Spark is bright enough to look owned only there
+    snip = cv2.imread(f'{HERE}/samples/fragment.png')
+    page[287:287 + snip.shape[0], 40:40 + snip.shape[1]] = snip
+    want = {'Ancient Crisis Fragment', 'Faded Crisis Fragment', 'Cowardly Fate', 'Victorious Fate', 'Breach Splinter', 'An Audience with the King', 'Origin Cradle'}
+    for h in (900, 1080, 1440, 2160):
+        img = page if h == 1440 else cv2.resize(page, None, fx=h / 1440, fy=h / 1440, interpolation=cv2.INTER_AREA if h < 1440 else cv2.INTER_CUBIC)
+        tab.resize(h)
+        for dx, dy in ((0, 0), (0, 35), (224, 43)):
+            moved = np.roll(img, (round(dy * h / 1080), round(dx * h / 1080)), (0, 1))
+            assert {n for n, _, _ in tab.read(moved, stash.edges(moved, h / 1080))} == want, (h, dx, dy)
+    pad = np.zeros((1440, 2560, 3), np.uint8)      # the controller UI
+    snip = cv2.imread(f'{HERE}/samples/fragment-pad.png')
+    pad[343:343 + snip.shape[0], 337:337 + snip.shape[1]] = snip
+    tab.resize(1440)
+    assert {n for n, _, _ in tab.read(pad, stash.edges(pad, 1440 / 1080))} == want
+    tab.resize(1080)
+    for name in ('abyss', 'ritual_tab', 'essence', 'delirium', 'expedition_tab'):
+        page = np.zeros((1080, 1920, 3), np.uint8)
+        snip = cv2.imread(f'{HERE}/samples/{name}.png')
+        page[130:130 + snip.shape[0], 40:40 + snip.shape[1]] = snip
+        assert tab.read(page, stash.edges(page, 1)) == [], name
+    print('fragment tab ok')
+
+
+def check_rune():
+    """User's Rune stash tab. First page: 50 owned runes, 17 empty places, some with a faint purple icon; also moved as in a folder or the controller UI."""
+    tab = stash.Tab(load(offline=True), stash.LAYOUT['Socketable'], stash.FRAMES_OWN['Socketable'])
+    empty = {'Lesser Rebirth Rune', 'Rebirth Rune', 'Lesser Inspiration Rune', 'Inspiration Rune', 'Stone Rune', 'Lesser Robust Rune', 'Lesser Ward Rune',
+             'Lesser Charging Rune', 'Greater Rune of Leadership', 'Greater Rune of Tithing', 'Greater Rune of Alacrity', 'Greater Rune of Nobility',
+             "Lady Hestra's Rune of Winter", "Countess Seske's Rune of Archery", "Saqawal's Rune of Memory", "Farrul's Rune of Grace", "Farrul's Rune of the Chase"}
+    want = {n for *_, n in tab.pages[0][4]} - empty
+    assert len(want) == 50
+    page = np.zeros((1440, 2560, 3), np.uint8)
+    snip = cv2.imread(f'{HERE}/samples/rune.png')
+    page[240:240 + snip.shape[0], 30:30 + snip.shape[1]] = snip
+    for h in (900, 1080, 1440, 2160):
+        img = page if h == 1440 else cv2.resize(page, None, fx=h / 1440, fy=h / 1440, interpolation=cv2.INTER_AREA if h < 1440 else cv2.INTER_CUBIC)
+        tab.resize(h)
+        for dx, dy in ((0, 0), (0, 35), (224, 43)):
+            moved = np.roll(img, (round(dy * h / 1080), round(dx * h / 1080)), (0, 1))
+            got = {n for n, _, _ in tab.read(moved, stash.edges(moved, h / 1080))}
+            assert got == want, (h, dx, dy, got ^ want)
+    pad = np.zeros((1440, 2560, 3), np.uint8)      # the controller UI
+    snip = cv2.imread(f'{HERE}/samples/rune-pad.png')
+    pad[296:296 + snip.shape[0], 330:330 + snip.shape[1]] = snip
+    tab.resize(1440)
+    assert {n for n, _, _ in tab.read(pad, stash.edges(pad, 1440 / 1080))} == want
+    # the other pages; owned items without a price (Ancient Rune of Extraction, Stoat and Hawk Idol) get no label
+    pages = {2: {'Warding Rune of Reinforcement', 'Warding Rune of Symbiosis', 'Warding Rune of Obsession', 'Warding Rune of Nourishment', 'Warding Rune of Salvaging',
+                 'Warding Rune of Hollowing', 'Ancient Rune of Splinters', 'Ancient Rune of Prowess', 'Ancient Rune of Control', 'Ancient Rune of Decay', 'Rune of the Hunt',
+                 'Rune of Accumulation', 'Rune of Consistency', 'Rune of Reach', 'Betrayal of Aldur', "Uhtred's Sidereus", "Kolr's Hunt", 'Masterwork Rune'},
+             3: {'Soul Core of Opiloti', 'Soul Core of Citaqualotl', 'Soul Core of Ticaba', 'Soul Core of Cholotl'},
+             4: {'Snake Idol', 'Primate Idol', 'Owl Idol', 'Cat Idol', 'Wolf Idol', 'Stag Idol', 'Boar Idol', 'Bear Idol', 'Ox Idol', 'Idol of Grold', 'Idol of Egrin',
+                 'Idol of the Martyr', 'Idol of Yeena'},
+             5: {'Emergent Instinct'}}
+    for h in (900, 1080, 1440, 2160):
+        tab.resize(h)
+        for number, want in pages.items():
+            page[240:1005, 30:858] = cv2.imread(f'{HERE}/samples/rune{number}.png')
+            img = page if h == 1440 else cv2.resize(page, None, fx=h / 1440, fy=h / 1440, interpolation=cv2.INTER_AREA if h < 1440 else cv2.INTER_CUBIC)
+            got = {n for n, _, _ in tab.read(img, stash.edges(img, h / 1080))}
+            assert got == want, (h, number, got ^ want)
+    print('rune tab ok')
+
+
 def check_book():
     """The Expedition book: a real grab at several screen heights, then every recipe drawn on a page."""
     cv2.setNumThreads(1)
@@ -250,11 +318,13 @@ if __name__ == '__main__':
     check_download()
     check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real, book, abyss = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss)
+        real, book, abyss, fragment, rune = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
         real.result()
         book.result()
         abyss.result()
+        fragment.result()
+        rune.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])
     print('all ok')

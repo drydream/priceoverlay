@@ -1616,5 +1616,1977 @@ true,
 true,
 47
 ]
+},
+"Fragment": {
+"Ancient Crisis Fragment": [
+272,
+254,
+53,
+0,
+true,
+53
+],
+"Faded Crisis Fragment": [
+394,
+254,
+53,
+0,
+true,
+53
+],
+"Weathered Crisis Fragment": [
+333,
+254,
+53,
+0,
+true,
+53
+],
+"Cowardly Fate": [
+333,
+665,
+53,
+0,
+true,
+53
+],
+"Deadly Fate": [
+272,
+665,
+53,
+0,
+true,
+53
+],
+"Victorious Fate": [
+394,
+665,
+53,
+0,
+true,
+53
+],
+"Breach Splinter": [
+112,
+342,
+53,
+0,
+true,
+53
+],
+"Simulacrum Splinter": [
+360,
+564,
+53,
+0,
+true,
+53
+],
+"Breachlord Sac": [
+145,
+436,
+105,
+0,
+true,
+105
+],
+"Raven's Reflection": [
+495,
+564,
+53,
+0,
+true,
+53
+],
+"The Triskelion Reforged": [
+521,
+436,
+105,
+0,
+true,
+105
+],
+"Kulemak's Invitation": [
+583,
+564,
+53,
+0,
+true,
+53
+],
+"Breachstone": [
+179,
+342,
+53,
+0,
+true,
+53
+],
+"Simulacrum": [
+427,
+564,
+53,
+0,
+true,
+53
+],
+"Call of the Shadows": [
+272,
+564,
+53,
+0,
+true,
+53
+],
+"An Audience with the King": [
+84,
+564,
+53,
+0,
+true,
+53
+],
+"Origin Spark": [
+333,
+342,
+53,
+0,
+true,
+53
+],
+"Origin Cradle": [
+333,
+436,
+105,
+0,
+true,
+105
+],
+"Shattered Triskelion": [
+521,
+315,
+105,
+0,
+true,
+105
+]
+},
+"Socketable": {
+"Lesser Desert Rune": [
+63,
+227,
+53,
+0,
+true,
+53
+],
+"Desert Rune": [
+124,
+227,
+53,
+0,
+true,
+53
+],
+"Greater Desert Rune": [
+185,
+227,
+53,
+0,
+true,
+53
+],
+"Lesser Glacial Rune": [
+272,
+227,
+53,
+0,
+true,
+53
+],
+"Glacial Rune": [
+333,
+227,
+53,
+0,
+true,
+53
+],
+"Greater Glacial Rune": [
+394,
+227,
+53,
+0,
+true,
+53
+],
+"Lesser Storm Rune": [
+482,
+227,
+53,
+0,
+true,
+53
+],
+"Storm Rune": [
+543,
+227,
+53,
+0,
+true,
+53
+],
+"Greater Storm Rune": [
+604,
+227,
+53,
+0,
+true,
+53
+],
+"Lesser Iron Rune": [
+63,
+295,
+53,
+0,
+true,
+53
+],
+"Iron Rune": [
+124,
+295,
+53,
+0,
+true,
+53
+],
+"Greater Iron Rune": [
+185,
+295,
+53,
+0,
+true,
+53
+],
+"Lesser Body Rune": [
+272,
+295,
+53,
+0,
+true,
+53
+],
+"Body Rune": [
+333,
+295,
+53,
+0,
+true,
+53
+],
+"Greater Body Rune": [
+394,
+295,
+53,
+0,
+true,
+53
+],
+"Lesser Mind Rune": [
+482,
+295,
+53,
+0,
+true,
+53
+],
+"Mind Rune": [
+543,
+295,
+53,
+0,
+true,
+53
+],
+"Greater Mind Rune": [
+604,
+295,
+53,
+0,
+true,
+53
+],
+"Lesser Vision Rune": [
+57,
+782,
+41,
+0,
+false,
+41
+],
+"Vision Rune": [
+104,
+782,
+41,
+0,
+false,
+41
+],
+"Greater Vision Rune": [
+151,
+782,
+41,
+0,
+false,
+41
+],
+"Lesser Rebirth Rune": [
+63,
+363,
+53,
+0,
+true,
+53
+],
+"Rebirth Rune": [
+124,
+363,
+53,
+0,
+true,
+53
+],
+"Greater Rebirth Rune": [
+185,
+363,
+53,
+0,
+true,
+53
+],
+"Lesser Inspiration Rune": [
+272,
+363,
+53,
+0,
+true,
+53
+],
+"Inspiration Rune": [
+333,
+363,
+53,
+0,
+true,
+53
+],
+"Greater Inspiration Rune": [
+394,
+363,
+53,
+0,
+true,
+53
+],
+"Lesser Stone Rune": [
+482,
+363,
+53,
+0,
+true,
+53
+],
+"Stone Rune": [
+543,
+363,
+53,
+0,
+true,
+53
+],
+"Greater Stone Rune": [
+604,
+363,
+53,
+0,
+true,
+53
+],
+"Lesser Robust Rune": [
+63,
+430,
+53,
+0,
+true,
+53
+],
+"Robust Rune": [
+124,
+430,
+53,
+0,
+true,
+53
+],
+"Greater Robust Rune": [
+185,
+430,
+53,
+0,
+true,
+53
+],
+"Lesser Adept Rune": [
+272,
+430,
+53,
+0,
+true,
+53
+],
+"Adept Rune": [
+333,
+430,
+53,
+0,
+true,
+53
+],
+"Greater Adept Rune": [
+394,
+430,
+53,
+0,
+true,
+53
+],
+"Lesser Resolve Rune": [
+482,
+430,
+53,
+0,
+true,
+53
+],
+"Resolve Rune": [
+543,
+430,
+53,
+0,
+true,
+53
+],
+"Greater Resolve Rune": [
+604,
+430,
+53,
+0,
+true,
+53
+],
+"Greater Rune of Leadership": [
+63,
+579,
+53,
+0,
+true,
+53
+],
+"Greater Rune of Tithing": [
+130,
+579,
+53,
+0,
+true,
+53
+],
+"Greater Rune of Alacrity": [
+198,
+579,
+53,
+0,
+true,
+53
+],
+"Greater Rune of Nobility": [
+266,
+579,
+53,
+0,
+true,
+53
+],
+"Hedgewitch Assandra's Rune of Wisdom": [
+266,
+647,
+53,
+0,
+true,
+53
+],
+"Saqawal's Rune of the Sky": [
+333,
+647,
+53,
+0,
+true,
+53
+],
+"The Greatwolf's Rune of Willpower": [
+401,
+647,
+53,
+0,
+true,
+53
+],
+"Farrul's Rune of Grace": [
+536,
+714,
+53,
+0,
+true,
+53
+],
+"Farrul's Rune of the Chase": [
+604,
+714,
+53,
+0,
+true,
+53
+],
+"Craiceann's Rune of Warding": [
+536,
+647,
+53,
+0,
+true,
+53
+],
+"Saqawal's Rune of Memory": [
+130,
+714,
+53,
+0,
+true,
+53
+],
+"The Greatwolf's Rune of Claws": [
+198,
+714,
+53,
+0,
+true,
+53
+],
+"Farrul's Rune of the Hunt": [
+468,
+579,
+53,
+0,
+true,
+53
+],
+"Countess Seske's Rune of Archery": [
+604,
+647,
+53,
+0,
+true,
+53
+],
+"Courtesan Mannan's Rune of Cruelty": [
+266,
+714,
+53,
+0,
+true,
+53
+],
+"Thane Grannell's Rune of Mastery": [
+333,
+714,
+53,
+0,
+true,
+53
+],
+"Fenumus' Rune of Spinning": [
+401,
+714,
+53,
+0,
+true,
+53
+],
+"Thane Girt's Rune of Wildness": [
+198,
+647,
+53,
+0,
+true,
+53
+],
+"Craiceann's Rune of Recovery": [
+468,
+647,
+53,
+0,
+true,
+53
+],
+"Fenumus' Rune of Draining": [
+468,
+714,
+53,
+0,
+true,
+53
+],
+"Thane Myrk's Rune of Summer": [
+536,
+579,
+53,
+0,
+true,
+53
+],
+"Lady Hestra's Rune of Winter": [
+604,
+579,
+53,
+0,
+true,
+53
+],
+"Thane Leld's Rune of Spring": [
+63,
+647,
+53,
+0,
+true,
+53
+],
+"Fenumus' Rune of Agony": [
+130,
+647,
+53,
+0,
+true,
+53
+],
+"Saqawal's Rune of Erosion": [
+63,
+714,
+53,
+0,
+true,
+53
+],
+"Soul Core of Topotante": [
+97,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Tacati": [
+164,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Opiloti": [
+232,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Jiquani": [
+299,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Zalatl": [
+367,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Citaqualotl": [
+435,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Puhuarte": [
+502,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Tzamoto": [
+570,
+237,
+53,
+2,
+true,
+53
+],
+"Soul Core of Xopec": [
+97,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Quipolatl": [
+164,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Ticaba": [
+232,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Atmohua": [
+299,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Cholotl": [
+367,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Zantipi": [
+435,
+305,
+53,
+2,
+true,
+53
+],
+"Soul Core of Azcapa": [
+502,
+305,
+53,
+2,
+true,
+53
+],
+"Atmohua's Soul Core of Retreat": [
+97,
+393,
+53,
+2,
+true,
+53
+],
+"Hayoxi's Soul Core of Heatproofing": [
+164,
+393,
+53,
+2,
+true,
+53
+],
+"Zalatl's Soul Core of Insulation": [
+232,
+393,
+53,
+2,
+true,
+53
+],
+"Topotante's Soul Core of Dampening": [
+299,
+393,
+53,
+2,
+true,
+53
+],
+"Cholotl's Soul Core of War": [
+367,
+393,
+53,
+2,
+true,
+53
+],
+"Quipolatl's Soul Core of Flow": [
+435,
+393,
+53,
+2,
+true,
+53
+],
+"Tzamoto's Soul Core of Ferocity": [
+502,
+393,
+53,
+2,
+true,
+53
+],
+"Uromoti's Soul Core of Attenuation": [
+570,
+393,
+53,
+2,
+true,
+53
+],
+"Opiloti's Soul Core of Assault": [
+130,
+461,
+53,
+2,
+true,
+53
+],
+"Guatelitzi's Soul Core of Endurance": [
+198,
+461,
+53,
+2,
+true,
+53
+],
+"Xopec's Soul Core of Power": [
+266,
+461,
+53,
+2,
+true,
+53
+],
+"Estazunti's Soul Core of Convalescence": [
+333,
+461,
+53,
+2,
+true,
+53
+],
+"Tacati's Soul Core of Affliction": [
+401,
+461,
+53,
+2,
+true,
+53
+],
+"Xipocado's Soul Core of Dominion": [
+468,
+461,
+53,
+2,
+true,
+53
+],
+"Citaqualotl's Soul Core of Foulness": [
+536,
+461,
+53,
+2,
+true,
+53
+],
+"Snake Idol": [
+97,
+251,
+53,
+3,
+true,
+53
+],
+"Primate Idol": [
+164,
+251,
+53,
+3,
+true,
+53
+],
+"Owl Idol": [
+232,
+251,
+53,
+3,
+true,
+53
+],
+"Cat Idol": [
+299,
+251,
+53,
+3,
+true,
+53
+],
+"Wolf Idol": [
+367,
+251,
+53,
+3,
+true,
+53
+],
+"Stag Idol": [
+164,
+332,
+53,
+3,
+true,
+53
+],
+"Boar Idol": [
+435,
+251,
+53,
+3,
+true,
+53
+],
+"Bear Idol": [
+502,
+251,
+53,
+3,
+true,
+53
+],
+"Ox Idol": [
+570,
+251,
+53,
+3,
+true,
+53
+],
+"Rabbit Idol": [
+232,
+332,
+53,
+3,
+true,
+53
+],
+"Fox Idol": [
+299,
+332,
+53,
+3,
+true,
+53
+],
+"Idol of Sirrius": [
+130,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Thruldana": [
+198,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Grold": [
+266,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Eeshta": [
+333,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Egrin": [
+401,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Maxarius": [
+468,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of Ralakesh": [
+536,
+447,
+53,
+3,
+true,
+53
+],
+"Idol of the Sycophant": [
+266,
+677,
+53,
+3,
+true,
+53
+],
+"Idol of the Martyr": [
+333,
+677,
+53,
+3,
+true,
+53
+],
+"Idol of the Pharisee": [
+401,
+677,
+53,
+3,
+true,
+53
+],
+"Idol of Greust": [
+130,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Yeena": [
+198,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Eramir": [
+266,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Oak": [
+333,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Alira": [
+401,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Kraityn": [
+468,
+562,
+53,
+3,
+true,
+53
+],
+"Idol of Silk": [
+536,
+562,
+53,
+3,
+true,
+53
+],
+"Amanamu's Gaze": [
+232,
+241,
+53,
+4,
+true,
+53
+],
+"Tecrod's Gaze": [
+299,
+241,
+53,
+4,
+true,
+53
+],
+"Kurgal's Gaze": [
+367,
+241,
+53,
+4,
+true,
+53
+],
+"Ulaman's Gaze": [
+435,
+241,
+53,
+4,
+true,
+53
+],
+"Guatelitzi's Thesis": [
+232,
+356,
+53,
+4,
+true,
+53
+],
+"Citaqualotl's Thesis": [
+299,
+356,
+53,
+4,
+true,
+53
+],
+"Jiquani's Thesis": [
+367,
+356,
+53,
+4,
+true,
+53
+],
+"Quipolatl's Thesis": [
+435,
+356,
+53,
+4,
+true,
+53
+],
+"Emergent Vigour": [
+232,
+586,
+53,
+4,
+true,
+53
+],
+"Emergent Possibility": [
+299,
+586,
+53,
+4,
+true,
+53
+],
+"Emergent Protection": [
+367,
+586,
+53,
+4,
+true,
+53
+],
+"Emergent Instinct": [
+435,
+586,
+53,
+4,
+true,
+53
+],
+"Carved Cunning": [
+232,
+701,
+53,
+4,
+true,
+53
+],
+"Carved Majesty": [
+299,
+701,
+53,
+4,
+true,
+53
+],
+"Carved Mischief": [
+367,
+701,
+53,
+4,
+true,
+53
+],
+"Carved Tenacity": [
+435,
+701,
+53,
+4,
+true,
+53
+],
+"Lesser Ward Rune": [
+168,
+498,
+53,
+0,
+true,
+53
+],
+"Ward Rune": [
+228,
+498,
+53,
+0,
+true,
+53
+],
+"Greater Ward Rune": [
+289,
+498,
+53,
+0,
+true,
+53
+],
+"Lesser Charging Rune": [
+377,
+498,
+53,
+0,
+true,
+53
+],
+"Charging Rune": [
+438,
+498,
+53,
+0,
+true,
+53
+],
+"Greater Charging Rune": [
+499,
+498,
+53,
+0,
+true,
+53
+],
+"Ancient Rune of Splinters": [
+63,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Dueling": [
+130,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of the Titan": [
+198,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Shattering": [
+266,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Prowess": [
+333,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Control": [
+401,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Discovery": [
+468,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Decay": [
+536,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Witchcraft": [
+604,
+369,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of the Horde": [
+63,
+437,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Animosity": [
+130,
+437,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Detonation": [
+198,
+437,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Retaliation": [
+266,
+437,
+53,
+1,
+true,
+53
+],
+"Rune of Vitality": [
+63,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of the Hunt": [
+130,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Liberation": [
+198,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Culmination": [
+266,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Renown": [
+333,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Accumulation": [
+401,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Foundations": [
+468,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of the Prism": [
+536,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of the Blossom": [
+604,
+505,
+53,
+1,
+true,
+53
+],
+"Rune of Consistency": [
+63,
+572,
+53,
+1,
+true,
+53
+],
+"Rune of Reach": [
+130,
+572,
+53,
+1,
+true,
+53
+],
+"Rune of Vital Flame": [
+198,
+572,
+53,
+1,
+true,
+53
+],
+"Rune of Confrontation": [
+266,
+572,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Reinforcement": [
+63,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Protection": [
+130,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Disintegration": [
+198,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Desperation": [
+63,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Symbiosis": [
+266,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Courage": [
+130,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Stability": [
+333,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Glancing": [
+401,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Heart": [
+266,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Nourishment": [
+198,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Annihilation": [
+333,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Armature": [
+468,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Obsession": [
+536,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Equinox": [
+604,
+227,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Salvaging": [
+401,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Bodyguards": [
+502,
+295,
+53,
+1,
+true,
+53
+],
+"Warding Rune of Hollowing": [
+570,
+295,
+53,
+1,
+true,
+53
+],
+"Passion of Aldur": [
+130,
+647,
+53,
+1,
+true,
+53
+],
+"Breath of Aldur": [
+198,
+647,
+53,
+1,
+true,
+53
+],
+"Ire of Aldur": [
+266,
+647,
+53,
+1,
+true,
+53
+],
+"Betrayal of Aldur": [
+333,
+647,
+53,
+1,
+true,
+53
+],
+"Serle's Triumph": [
+401,
+647,
+53,
+1,
+true,
+53
+],
+"Cadigan's Epiphany": [
+468,
+647,
+53,
+1,
+true,
+53
+],
+"Astrid's Creativity": [
+536,
+647,
+53,
+1,
+true,
+53
+],
+"Uhtred's Sidereus": [
+63,
+714,
+53,
+1,
+true,
+53
+],
+"Kolr's Hunt": [
+130,
+714,
+53,
+1,
+true,
+53
+],
+"Vorana's Carnage": [
+198,
+714,
+53,
+1,
+true,
+53
+],
+"Thrud's Might": [
+266,
+714,
+53,
+1,
+true,
+53
+],
+"Medved's Tending": [
+333,
+714,
+53,
+1,
+true,
+53
+],
+"Katla's Gloom": [
+401,
+714,
+53,
+1,
+true,
+53
+],
+"Aldur's Legacy": [
+604,
+714,
+53,
+1,
+true,
+53
+],
+"Masterwork Rune": [
+468,
+714,
+53,
+1,
+true,
+53
+],
+"Raven-Touched Shard": [
+333,
+471,
+53,
+4,
+true,
+53
+],
+"Panther Idol": [
+367,
+332,
+53,
+3,
+true,
+53
+],
+"Stoat Idol": [
+435,
+332,
+53,
+3,
+true,
+53
+],
+"Hawk Idol": [
+502,
+332,
+53,
+3,
+true,
+53
+],
+"Jiquani's Soul Core of Automation": [
+130,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Malediction": [
+198,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Targeting": [
+266,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Rallying": [
+333,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Radiance": [
+401,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Severing": [
+468,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Rippling": [
+536,
+549,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Quaking": [
+164,
+616,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Munitions": [
+232,
+616,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Snares": [
+299,
+616,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Abundance": [
+367,
+616,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Squalls": [
+435,
+616,
+53,
+2,
+true,
+53
+],
+"Jiquani's Soul Core of Thundering": [
+502,
+616,
+53,
+2,
+true,
+53
+],
+"Atziri's Soul Core of Devotion": [
+232,
+704,
+53,
+2,
+true,
+53
+],
+"Atziri's Soul Core of Vitality": [
+299,
+704,
+53,
+2,
+true,
+53
+],
+"Atziri's Soul Core of Alacrity": [
+367,
+704,
+53,
+2,
+true,
+53
+],
+"Atziri's Soul Core of Inoculation": [
+435,
+704,
+53,
+2,
+true,
+53
+],
+"Ancient Rune of Extraction": [
+333,
+437,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Blades": [
+401,
+437,
+53,
+1,
+true,
+53
+],
+"Ancient Rune of Mechanism": [
+468,
+437,
+53,
+1,
+true,
+53
+],
+"Soul Core of Vizoma": [
+570,
+305,
+53,
+2,
+true,
+53
+]
 }
 }
