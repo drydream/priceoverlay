@@ -1,35 +1,45 @@
-# Price Overlay (Path of Exile 2)
+<div align="center">
 
-วางป้ายราคาตลาดทับไอเทมในเกม · ไม่มีการล็อกอิน เป็นแค่ overlay
+# Price Overlay
 
-ตอนนี้รองรับ
+**ป้ายราคาตลาดทับไอเทมใน Path of Exile 2**
 
-- **Ritual**: หน้าต่าง Favours
-- **Expedition**: สมุด Runeshape Combinations
-- **แท็บพิเศษใน Stash**: Abyss, Ritual, Essence, Delirium, Expedition, Fragment, Rune (ตั้งชื่อแท็บอะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้)
-- **Currency Exchange**: รายการไอเทมทุกหมวด ป้ายซ่อนตอนเลื่อน แล้วขึ้นใหม่เมื่อหยุด (ตอนนี้เฉพาะ UI คีย์บอร์ด)
+ไม่ต้องล็อกอิน · ไม่แตะไฟล์เกม · ใช้ฟรี
 
-ใช้ได้ทั้งเมาส์+คีย์บอร์ดและจอย
+<a href="https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe"><img src="developer/docs/download.svg" width="420" alt="ดาวน์โหลด PriceOverlay.exe"></a>
 
-## [⬇ ดาวน์โหลด PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)
+[มีอะไรใหม่](https://github.com/drydream/priceoverlay/releases/latest) · [วิธีใช้](#วิธีใช้) · [เปิดไม่ได้?](#เปิดไม่ได้) · [English](#english)
 
-โหลดไฟล์เดียว ดับเบิลคลิก ใช้ได้เลย ไม่ต้องติดตั้ง
+<img src="developer/src/example-exchange.png" width="480" alt="ตัวอย่างป้ายราคาใน Currency Exchange">
 
-![หน้าต่างโปรแกรม](developer/docs/screenshot.png)
+</div>
+
+## ขึ้นราคาที่ไหนบ้าง
+
+| หน้าต่างในเกม | รายละเอียด | เมาส์+คีย์บอร์ด | จอย |
+|---|---|:---:|:---:|
+| **Currency Exchange** | รายการไอเทมทุกหมวด ป้ายซ่อนตอนเลื่อน แล้วขึ้นใหม่เมื่อหยุด | ✅ | ยังไม่ได้ |
+| **Ritual** | หน้าต่าง Favours | ✅ | ✅ |
+| **Expedition** | สมุด Runeshape Combinations | ✅ | ✅ |
+| **แท็บพิเศษใน Stash** | Abyss, Ritual, Essence, Delirium, Expedition, Fragment, Rune (ตั้งชื่ออะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้) | ✅ | ✅ |
 
 ## วิธีใช้
 
 1. เปิด `PriceOverlay.exe` ครั้งแรกจะโหลดรูปไอเทมราว 1,100 รูป รอจนขึ้นว่า "พร้อม"
 2. ตั้งเกมเป็น **Windowed Fullscreen**
-3. เปิดหน้าต่าง Favours, สมุด Runeshape Combinations, แท็บพิเศษใน Stash หรือ Currency Exchange ในเกม ป้ายราคาจะขึ้นเอง
+3. เปิดหน้าต่างในตารางด้านบน ป้ายราคาจะขึ้นเอง
 
-กด `F6` เพื่อเปิด/ปิดป้าย ติ๊กเลือกได้ว่าจะให้ขึ้นราคาที่ไหนบ้าง ปุ่ม "ดูตัวอย่าง" ข้างแต่ละอันโชว์ภาพว่าป้ายขึ้นหน้าตาแบบไหน ปิดหน้าต่างโปรแกรมคือเลิกใช้
+<img src="developer/docs/screenshot.png" width="320" alt="หน้าต่างโปรแกรม">
 
-มีเวอร์ชันใหม่: ปุ่มล่างสุดจะเป็นสีทอง กดแล้วจะเห็นว่ามีอะไรใหม่ แล้วถามก่อนดาวน์โหลดและเปิดใหม่เอง
+- **เปิด/ปิดป้าย**: กด `F6`
+- **เลือกที่ขึ้นราคา**: ติ๊กในโปรแกรม ปุ่ม "ดูตัวอย่าง" โชว์หน้าตาป้ายของแต่ละอัน
+- **อัปเดต**: มีเวอร์ชันใหม่ ปุ่มล่างสุดจะเป็นสีทอง กดแล้วเห็นว่ามีอะไรใหม่ และถามก่อนติดตั้ง
+- **เลิกใช้**: ปิดหน้าต่างโปรแกรม
 
-Windows อาจขึ้น "Windows protected your PC" เพราะไฟล์ไม่มีลายเซ็นดิจิทัล กด More info แล้ว Run anyway ถ้าไม่มั่นใจ ดูโค้ดทั้งหมดหรือสร้างไฟล์เองได้ในโฟลเดอร์ [developer](developer)
+## เปิดไม่ได้?
 
-เปิดไม่ได้ หรือขึ้น `Failed to start embedded python interpreter`: โหลด [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip) แทน แตก zip ทั้งโฟลเดอร์ แล้วเปิด `PriceOverlay.exe` ข้างใน (แบบนี้ปุ่มอัปเดตจะพาไปหน้าดาวน์โหลดแทน)
+- **ขึ้น "Windows protected your PC"**: ไฟล์ไม่มีลายเซ็นดิจิทัล กด More info แล้ว Run anyway ถ้าไม่มั่นใจ ดูโค้ดทั้งหมดหรือสร้างไฟล์เองได้ในโฟลเดอร์ [developer](developer)
+- **ขึ้น `Failed to start embedded python interpreter` หรือไม่เปิดเลย**: โหลด [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip) แตก zip ทั้งโฟลเดอร์ แล้วเปิด `PriceOverlay.exe` ข้างใน (แบบนี้ปุ่มอัปเดตจะพาไปหน้าดาวน์โหลดแทน)
 
 ## ความปลอดภัย
 

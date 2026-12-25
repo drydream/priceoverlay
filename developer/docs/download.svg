@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84" role="img" aria-label="ดาวน์โหลด PriceOverlay.exe">
+  <rect width="420" height="84" rx="14" fill="#1f883d"/>
+  <path d="M46 22v26m-12-11 12 12 12-12M32 60h28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#fff" font-family="'Segoe UI','Leelawadee UI',Thonburi,'Noto Sans Thai',sans-serif">
+    <text x="84" y="39" font-size="24" font-weight="700">ดาวน์โหลด PriceOverlay.exe</text>
+    <text x="84" y="64" font-size="15">ไฟล์เดียว ไม่ต้องติดตั้ง · Windows 10/11</text>
+  </g>
+</svg>
