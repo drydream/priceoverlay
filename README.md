@@ -8,7 +8,7 @@
 
 <a href="https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe"><img src="developer/docs/download.svg" width="420" alt="ดาวน์โหลด PriceOverlay.exe"></a>
 
-[มีอะไรใหม่](https://github.com/drydream/priceoverlay/releases/latest) · [วิธีใช้](#วิธีใช้) · [เปิดไม่ได้?](#เปิดไม่ได้) · [English](#english)
+[มีอะไรใหม่](https://github.com/drydream/priceoverlay/releases/latest) · [ภาพตัวอย่าง](#ภาพตัวอย่าง) · [วิธีใช้](#วิธีใช้) · [เปิดไม่ได้?](#เปิดไม่ได้) · [English](#english)
 
 <img src="developer/src/example-exchange.png" width="480" alt="ตัวอย่างป้ายราคาใน Currency Exchange">
 
@@ -22,6 +22,59 @@
 | **Ritual** | หน้าต่าง Favours | ✅ | ✅ |
 | **Expedition** | สมุด Runeshape Combinations | ✅ | ✅ |
 | **แท็บพิเศษใน Stash** | Abyss, Ritual, Essence, Delirium, Expedition, Fragment, Rune (ตั้งชื่ออะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้) | ✅ | ✅ |
+
+## ภาพตัวอย่าง
+
+กดที่ภาพเพื่อดูขนาดเต็ม ราคาในภาพเป็นของวันที่ถ่าย ภาพ Currency Exchange อยู่ด้านบนสุด
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><b>Ritual: Favours</b><br><img src="developer/src/example-favours.png" width="400" alt="ตัวอย่างป้ายราคา Ritual: Favours"></td>
+<td align="center" valign="top" width="50%"><b>Expedition: สมุด Runeshape Combinations</b><br><img src="developer/src/example-expedition.png" width="400" alt="ตัวอย่างป้ายราคา Expedition: สมุด Runeshape Combinations"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Abyss</b><br><img src="developer/src/example-abyss.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Abyss"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Ritual</b><br><img src="developer/src/example-ritual_tab.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Ritual"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Essence</b><br><img src="developer/src/example-essence.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Essence"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Delirium</b><br><img src="developer/src/example-delirium.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Delirium"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Expedition</b><br><img src="developer/src/example-expedition_tab.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Expedition"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Fragment</b><br><img src="developer/src/example-fragment.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Fragment"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Rune</b><br><img src="developer/src/example-rune.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Rune"></td>
+</tr>
+</table>
+
+<details>
+<summary><b>ภาพตัวอย่างแบบจอย (กดเพื่อเปิดดู)</b></summary>
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><b>Ritual: Favours</b><br><img src="developer/src/example-favours-pad.png" width="400" alt="ตัวอย่างป้ายราคา Ritual: Favours"></td>
+<td align="center" valign="top" width="50%"><b>Expedition: สมุด Runeshape Combinations</b><br><img src="developer/src/example-expedition-pad.png" width="400" alt="ตัวอย่างป้ายราคา Expedition: สมุด Runeshape Combinations"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Abyss</b><br><img src="developer/src/example-abyss-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Abyss"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Ritual</b><br><img src="developer/src/example-ritual_tab-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Ritual"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Essence</b><br><img src="developer/src/example-essence-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Essence"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Delirium</b><br><img src="developer/src/example-delirium-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Delirium"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Expedition</b><br><img src="developer/src/example-expedition_tab-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Expedition"></td>
+<td align="center" valign="top" width="50%"><b>Stash: Fragment</b><br><img src="developer/src/example-fragment-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Fragment"></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><b>Stash: Rune</b><br><img src="developer/src/example-rune-pad.png" width="400" alt="ตัวอย่างป้ายราคา Stash: Rune"></td>
+</tr>
+</table>
+
+</details>
 
 ## วิธีใช้
 
