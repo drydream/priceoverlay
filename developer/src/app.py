@@ -27,8 +27,8 @@ SAFE = ('✓ ไม่มีการล็อกอิน ไม่ขอรห
         '✓ ไม่กดปุ่มหรือคลิกแทนผู้เล่น')
 STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ F6 เพื่อเปิด', DIM),
           'nogame': ('พร้อม รอเปิดเกม', 'เปิด Path of Exile 2 แบบ Windowed Fullscreen', GOLD),
-          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune หรือแท็บพิเศษใน Stash', GREEN),
-          'wait': ('พร้อม', 'เปิด Favours, สมุด rune หรือแท็บพิเศษใน Stash', GREEN),
+          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange', GREEN),
+          'wait': ('พร้อม', 'เปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange', GREEN),
           'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
@@ -42,7 +42,7 @@ VERSION_TEXT = {'': ('v{old}', CARD, DIM),
 PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'),
          ('ritual_tab', 'แท็บ Ritual ใน Stash'), ('essence', 'แท็บ Essence ใน Stash'), ('delirium', 'แท็บ Delirium ใน Stash'),
          ('expedition_tab', 'แท็บ Expedition ใน Stash'), ('fragment', 'แท็บ Fragment ใน Stash'),
-         ('rune', 'แท็บ Rune ใน Stash'))
+         ('rune', 'แท็บ Rune ใน Stash'), ('exchange', 'Currency Exchange'))
 
 
 class App:
@@ -107,7 +107,7 @@ class App:
         self.ver = tk.Button(r, command=self.click_version, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
                              disabledforeground=DIM, cursor='hand2')
         self.ver.pack(fill='x', pady=(12, 8))
-        self.text(r, 8, DIM, value='ราคาจาก poe2scout.com · ไม่เกี่ยวข้องกับ Grinding Gear Games')
+        self.text(r, 8, DIM, value='ราคาจาก poe2scout.com และ poe.ninja · ไม่เกี่ยวข้องกับ Grinding Gear Games')
 
     @staticmethod
     def text(parent, size, colour, bold=False, value=''):

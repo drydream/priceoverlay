@@ -10,6 +10,7 @@ MIN_SCORE, SURE, TIE = 0.70, 0.82, -0.04   # below SURE an item must also beat t
 CLOSE = 0.15    # candidates this near the best shape score are re-ranked by colour
 GREY = 0.30     # how far colours follow the icon: deferred items measured up to .23, others from .32 (.74 without video compression)
 BLUE = np.array([29, 4, 4], np.float32)     # cell background (BGR) behind an item
+COUNT = .30     # width of the stack count, of a cell
 TIERS = {0: '', 2: 'Greater ', 3: 'Perfect '}   # same art, told apart by the numeral in the corner
 
 
@@ -26,12 +27,12 @@ def load_icon(path):
     return im if im is not None and im.ndim == 3 and im.shape[2] == 4 else None
 
 
-def blank(a, cell):
+def blank(a, cell, count=COUNT):
     """Zero the parts that are not the item: frame, stack count, and the stamp on deferred items."""
     e = max(1, round(cell * .11))
     a[:e] = a[-e:] = 0
     a[:, :e] = a[:, -e:] = 0
-    a[:int(cell * .36), :int(cell * .30)] = 0
+    a[:int(cell * .36), :int(cell * count)] = 0
     a[-round(cell * .42):, -round(cell * .42):] = 0
     return a
 
@@ -52,7 +53,7 @@ def occupied(core):
     return core.std() > 10 or med.max() - med.min() > 10
 
 
-def prepare(icon, size, cells=(1, 1)):
+def prepare(icon, size, cells=(1, 1), back=BLUE, count=COUNT):
     """Icon over the cell background at `size` (w, h) px, plus weights, see blank()."""
     w, h = cells
     ih, iw = icon.shape[:2]
@@ -63,8 +64,8 @@ def prepare(icon, size, cells=(1, 1)):
         icon = full
     im = cv2.resize(icon, size, interpolation=cv2.INTER_AREA if size[0] < icon.shape[1] else cv2.INTER_CUBIC).astype(np.float32)
     a = np.clip(im[..., 3:] / 255, 0, 1)
-    wt = blank(.25 + a, size[0] / w)
-    rgb = im[..., :3] * a + BLUE * (1 - a)
+    wt = blank(.25 + a, size[0] / w, count)
+    rgb = im[..., :3] * a + back * (1 - a)
     wt = np.repeat(wt, 3, 2)
     wt /= wt.sum()
     t = rgb - (wt * rgb).sum()
@@ -77,10 +78,10 @@ def ab(bgr, cells):
     return cv2.resize(lab, (16 * cells[0], 16 * cells[1]), interpolation=cv2.INTER_AREA)
 
 
-def chroma(bgr, cells):
+def chroma(bgr, cells, count=COUNT):
     """Omens of one shape differ only in the hue of their sparks."""
     lab = ab(bgr, cells)
-    return blank(lab - np.median(lab, (0, 1)), 16).ravel()
+    return blank(lab - np.median(lab, (0, 1)), 16, count).ravel()
 
 
 def cos(a, b):
@@ -99,16 +100,17 @@ def numeral(core):
 class Matcher:
     """Icons of one size in cells."""
 
-    def __init__(self, icons, cell, cells=(1, 1)):
-        """icons: {name: BGRA array}; cell: cell size in px on this screen."""
+    def __init__(self, icons, cell, cells=(1, 1), back=BLUE, count=COUNT):
+        """icons: {name: BGRA array}; cell: cell size in px on this screen; back: colour behind the items; count: see COUNT."""
+        self.back, self.count = back, count
         w, h = self.cells = cells
         self.names = list(icons)
         self.size = round(cell * w), round(cell * h)
         n = 24 if w * h == 1 else 12    # px a cell in the shortlist copies
         self.small = n * w, n * h
-        full = [prepare(i, self.size, cells) for i in icons.values()]
-        small = [prepare(i, self.small, cells) for i in icons.values()]
-        self.hue = [chroma(f[2], cells) for f in full]
+        full = [prepare(i, self.size, cells, back, count) for i in icons.values()]
+        small = [prepare(i, self.small, cells, back, count) for i in icons.values()]
+        self.hue = [chroma(f[2], cells, count) for f in full]
         self.tint = []      # where the art is, and its colours around their mean
         for _, wt, rgb in full:
             a = cv2.resize(wt[..., 0], (16 * w, 16 * h), interpolation=cv2.INTER_AREA)
@@ -133,7 +135,8 @@ class Matcher:
         if pad.shape[:2] != (sy + 2 * SHIFT, sx + 2 * SHIFT) or not occupied(pad[8:-8, 8:-8]):
             return None
         core = pad[SHIFT:-SHIFT, SHIFT:-SHIFT]
-        pad = plain(pad)
+        if self.back is BLUE:
+            pad = plain(pad)
         # shortlist: small copies at 9 shifts, or an off-centre item loses to a wrong one here
         d = (0, SHIFT, 2 * SHIFT)
         c = np.stack([cv2.resize(pad[j:j + sy, i:i + sx], self.small, interpolation=cv2.INTER_AREA).ravel() for j in d for i in d])
@@ -155,7 +158,7 @@ class Matcher:
         at = score.argmax(1)
         res = [(float(score[i, b]), k, b) for i, (k, b) in enumerate(zip(top, at))]
         best = max(res)[0]
-        near = [(v + .5 * cos(chroma(crops[b].reshape(sy, sx, 3), self.cells), self.hue[k]), v, k) for v, k, b in res if v > best - CLOSE]
+        near = [(v + .5 * cos(chroma(crops[b].reshape(sy, sx, 3), self.cells, self.count), self.hue[k]), v, k) for v, k, b in res if v > best - CLOSE]
         near.sort(reverse=True)
         name, score = self.names[near[0][2]], near[0][1]
         base = name.removeprefix('Greater ').removeprefix('Perfect ')

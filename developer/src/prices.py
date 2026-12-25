@@ -1,4 +1,4 @@
-"""Prices and icons of currency and uniques from poe2scout, cached in cache/ so a failed download falls back to the last copy."""
+"""Prices and icons of currency and uniques from poe2scout, and from poe.ninja what it lacks, cached in cache/ so a failed download falls back to the last copy."""
 import base64
 import hashlib
 import json
@@ -10,14 +10,16 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from match import load_icon
 
 LEAGUE = 'conquerors'       # used when the league list cannot be downloaded
 API = 'https://api.poe2scout.com/poe2/Leagues'
+NINJA = 'https://poe.ninja/poe2/api/economy/exchange/current/overview'
+GAPS = 'Forgemarks', 'Fragments', 'Runes', 'SoulCores', 'Idols', 'LineageSupportGems'    # poe.ninja lists with items that poe2scout has no price for
 # the only servers this program talks to: prices, item icons, and new versions (GitHub keeps release files on the last one)
-HOSTS = 'api.poe2scout.com', 'web.poecdn.com', 'api.github.com', 'github.com', 'release-assets.githubusercontent.com'
+HOSTS = 'api.poe2scout.com', 'web.poecdn.com', 'poe.ninja', 'assets.poe.ninja', 'api.github.com', 'github.com', 'release-assets.githubusercontent.com'
 MAX_BYTES = 50_000_000
 # the .exe unpacks to a temporary folder, so its cache lives in the user's profile
 DIR = pathlib.Path(os.environ['LOCALAPPDATA'], 'PriceOverlay') if getattr(sys, 'frozen', False) else pathlib.Path(__file__).parents[1] / 'cache'
@@ -82,6 +84,26 @@ def parse(pairs):
     return out
 
 
+def ninja(data):
+    """{name: {chaos, url}} of one poe.ninja list."""
+    items, core = {i['id']: i for i in data['items']}, data['core']
+    chaos = 1 if core['primary'] == 'chaos' else core['rates']['chaos']     # chaos for one of the currency the list is priced in
+    return {items[v['id']]['name']: {'chaos': v['primaryValue'] * chaos, 'url': items[v['id']]['image']}
+            for v in data['lines'] if v['id'] in items and v['primaryValue'] and items[v['id']]['image']}
+
+
+def gaps(league):
+    """ninja() of every list in GAPS; what fails is left out, poe2scout has the rest."""
+    out = {}
+    try:
+        name = next(n for n, s in leagues().items() if s == league)
+        for kind in GAPS:
+            out.update(ninja(json.loads(get(f'{NINJA}?league={quote(name)}&type={kind}'))))
+    except Exception as e:
+        print('poe.ninja failed:', e)
+    return out
+
+
 def cells(url):
     """Item size in cells (w, h), written in the icon URL."""
     code = url.split('/image/')[1].split('/')[0]
@@ -114,7 +136,7 @@ def fetch_icon(url):
             data = get(url)
         except OSError:     # one missing icon only loses that item
             return
-        if data.startswith(b'\x89PNG'):
+        if data.startswith(b'\x89PNG') or data[:4] == b'RIFF' and data[8:12] == b'WEBP':     # poe.ninja has webp
             save(f, data)
 
 
@@ -125,6 +147,7 @@ def load(offline=False, league=LEAGUE, progress=lambda done, total: None):
     if not offline:
         try:
             items = parse(json.loads(get(url + 'SnapshotPairs')))
+            items = {**gaps(league), **items}      # poe2scout wins
             items.update(uniques(url, items['Exalted Orb']['chaos']))
             with ThreadPoolExecutor(8) as ex:
                 urls = {i['url'] for i in items.values()}

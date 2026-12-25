@@ -16,6 +16,7 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'src'))
+import exchange
 import expedition
 import match as M
 import overlay
@@ -168,12 +169,13 @@ def check_fragment():
 
 def check_rune():
     """User's Rune stash tab. First page: 50 owned runes, 17 empty places, some with a faint purple icon; also moved as in a folder or the controller UI."""
-    tab = stash.Tab(load(offline=True), stash.LAYOUT['Socketable'], stash.FRAMES_OWN['Socketable'])
+    items = load(offline=True)
+    tab = stash.Tab(items, stash.LAYOUT['Socketable'], stash.FRAMES_OWN['Socketable'])
     empty = {'Lesser Rebirth Rune', 'Rebirth Rune', 'Lesser Inspiration Rune', 'Inspiration Rune', 'Stone Rune', 'Lesser Robust Rune', 'Lesser Ward Rune',
              'Lesser Charging Rune', 'Greater Rune of Leadership', 'Greater Rune of Tithing', 'Greater Rune of Alacrity', 'Greater Rune of Nobility',
              "Lady Hestra's Rune of Winter", "Countess Seske's Rune of Archery", "Saqawal's Rune of Memory", "Farrul's Rune of Grace", "Farrul's Rune of the Chase"}
     want = {n for *_, n in tab.pages[0][4]} - empty
-    assert len(want) == 50
+    assert len(want) >= 45      # 50 owned; now and then the site has no price for one
     page = np.zeros((1440, 2560, 3), np.uint8)
     snip = cv2.imread(f'{HERE}/samples/rune.png')
     page[240:240 + snip.shape[0], 30:30 + snip.shape[1]] = snip
@@ -189,22 +191,68 @@ def check_rune():
     pad[296:296 + snip.shape[0], 330:330 + snip.shape[1]] = snip
     tab.resize(1440)
     assert {n for n, _, _ in tab.read(pad, stash.edges(pad, 1440 / 1080))} == want
-    # the other pages; owned items without a price (Ancient Rune of Extraction, Stoat and Hawk Idol) get no label
+    # the other pages
     pages = {2: {'Warding Rune of Reinforcement', 'Warding Rune of Symbiosis', 'Warding Rune of Obsession', 'Warding Rune of Nourishment', 'Warding Rune of Salvaging',
-                 'Warding Rune of Hollowing', 'Ancient Rune of Splinters', 'Ancient Rune of Prowess', 'Ancient Rune of Control', 'Ancient Rune of Decay', 'Rune of the Hunt',
+                 'Warding Rune of Hollowing', 'Ancient Rune of Extraction', 'Ancient Rune of Splinters', 'Ancient Rune of Prowess', 'Ancient Rune of Control', 'Ancient Rune of Decay', 'Rune of the Hunt',
                  'Rune of Accumulation', 'Rune of Consistency', 'Rune of Reach', 'Betrayal of Aldur', "Uhtred's Sidereus", "Kolr's Hunt", 'Masterwork Rune'},
              3: {'Soul Core of Opiloti', 'Soul Core of Citaqualotl', 'Soul Core of Ticaba', 'Soul Core of Cholotl'},
-             4: {'Snake Idol', 'Primate Idol', 'Owl Idol', 'Cat Idol', 'Wolf Idol', 'Stag Idol', 'Boar Idol', 'Bear Idol', 'Ox Idol', 'Idol of Grold', 'Idol of Egrin',
+             4: {'Stoat Idol', 'Hawk Idol', 'Snake Idol', 'Primate Idol', 'Owl Idol', 'Cat Idol', 'Wolf Idol', 'Stag Idol', 'Boar Idol', 'Bear Idol', 'Ox Idol', 'Idol of Grold', 'Idol of Egrin',
                  'Idol of the Martyr', 'Idol of Yeena'},
              5: {'Emergent Instinct'}}
     for h in (900, 1080, 1440, 2160):
         tab.resize(h)
         for number, want in pages.items():
+            want = want & set(items)
             page[240:1005, 30:858] = cv2.imread(f'{HERE}/samples/rune{number}.png')
             img = page if h == 1440 else cv2.resize(page, None, fx=h / 1440, fy=h / 1440, interpolation=cv2.INTER_AREA if h < 1440 else cv2.INTER_CUBIC)
             got = {n for n, _, _ in tab.read(img, stash.edges(img, h / 1080))}
             assert got == want, (h, number, got ^ want)
     print('rune tab ok')
+
+
+def check_exchange():
+    """User's Currency Exchange list: every priced item of two scroll positions and the Conquerors page, no labels while it scrolls, nothing on other windows."""
+    items = load(offline=True)
+    ex = exchange.Exchange(items)
+    orbs = [t + o for o in ('Orb of Augmentation', 'Orb of Transmutation', 'Regal Orb') for t in ('', 'Greater ', 'Perfect ')]
+    want = {'exchange': orbs + ['Exalted Orb', 'Greater Exalted Orb', 'Chaos Orb', 'Greater Chaos Orb', 'Perfect Chaos Orb', 'Vaal Orb', 'Orb of Alchemy', 'Divine Orb',
+                                'Orb of Chance', 'Orb of Annulment', "Artificer's Orb", 'Fracturing Orb', "Lesser Jeweller's Orb", "Greater Jeweller's Orb", "Perfect Jeweller's Orb",
+                                'Transmutation Shard', 'Regal Shard', "Artificer's Shard", 'Chance Shard', "Armourer's Scrap", "Blacksmith's Whetstone", "Arcanist's Etcher",
+                                "Glassblower's Bauble", "Gemcutter's Prism"],
+            # priced by poe.ninja only; the Bloodvials differ in their heads, beside the stack count; Mark of Silas has no price
+            'exchange3': ['Sanguar Resin', 'Sanguar Thread', 'Sanguar Oil', 'Crimson Iron', 'Sanguine Iron', 'Sovereign Iron', 'Scarlet Hide', 'Incurable Hide', 'Undying Hide',
+                          'Vermilion Gold', 'Auric Gold', 'Eternal Gold', 'Raw Bloodstone', 'Bloodvial of Komaki', 'Bloodvial of Eldra', 'Bloodvial of Rithva', 'Bloodvial of Sevira',
+                          "Sevira's First Signet", "Sevira's Second Signet", "Sevira's Third Signet"],
+            'exchange2': ['Perfect Essence of ' + n for n in ('the Body', 'the Mind', 'Enhancement', 'Abrasion', 'Flames', 'Insulation', 'Ice', 'Thawing', 'Electricity', 'Grounding', 'Ruin',
+                                                              'Command', 'Battle', 'Sorcery', 'Haste', 'Alacrity', 'the Infinite', 'Seeking', 'Opulence')]
+                         + ['Essence of ' + n for n in ('Hysteria', 'Delirium', 'Horror', 'Insanity', 'the Abyss', 'the Breach')] + ['Simulacrum Splinter', 'Simulacrum', "Raven's Reflection", 'Raven-Touched Shard']
+                         + ['Diluted Liquid Ire', 'Diluted Liquid Guilt', 'Diluted Liquid Greed', 'Liquid Paranoia', 'Liquid Envy', 'Liquid Disgust', 'Liquid Despair',
+                            'Concentrated Liquid Fear', 'Concentrated Liquid Suffering']}
+    want = {k: [n for n in v if n in items] for k, v in want.items()}
+    for h in (900, 1080, 1440, 2160):
+        ex.resize(h)
+        x0, y0, x1, y1 = ex.box()
+        for name, names in want.items():
+            page = np.zeros((1440, 2560, 3), np.uint8)
+            snip = cv2.imread(f'{HERE}/samples/{name}.png')
+            page[172:172 + snip.shape[0], 525:525 + snip.shape[1]] = snip
+            img = page if h == 1440 else cv2.resize(page, None, fx=h / 1440, fy=h / 1440, interpolation=cv2.INTER_AREA if h < 1440 else cv2.INTER_CUBIC)
+            img = img[y0:y1, x0:x1]
+            assert ex.read(img) == []       # just opened or scrolled
+            got = [hit[0] for hit, _, _ in ex.read(img)]
+            assert got == names, (h, name, set(got) ^ set(names))
+            assert ex.read(np.roll(img, -round(20 * ex.k), 0)) == []
+        for other in sorted((HERE / 'samples').glob('*.png')):
+            if not other.stem.startswith('exchange'):
+                for x, y in ((40, 150), (330, 200), (540, 180), (330, 270)):
+                    page = np.zeros((1440, 2560, 3), np.uint8)
+                    snip = cv2.imread(str(other))
+                    page[y:y + snip.shape[0], x:x + snip.shape[1]] = snip
+                    if h == 1440:
+                        img = page[y0:y1, x0:x1]
+                        ex.read(img)
+                        assert ex.read(img) == [], (other.stem, x, y, ex.shown)
+    print('exchange list ok')
 
 
 def check_book():
@@ -261,7 +309,7 @@ def check_book():
 
 
 def check_download():
-    """Only https to the two known servers, and icons load from a folder with Thai letters."""
+    """Only https to the known servers, and icons load from a folder with Thai letters."""
     for url in ('http://web.poecdn.com/a.png', 'https://example.com/a.png', 'file:///C:/Windows/win.ini', 'https://web.poecdn.com@example.com/a', 'https://web.poecdn.com.example.com/a'):
         try:
             prices.get(url)
@@ -279,6 +327,23 @@ def check_download():
         prices.save(f, src.read_bytes())
         assert M.load_icon(f) is not None and M.load_icon(f.with_name('none.png')) is None
     print('download rules ok')
+
+
+def check_ninja():
+    """poe.ninja lists become chaos prices, and poe2scout still loads when poe.ninja fails."""
+    data = {'core': {'primary': 'divine', 'rates': {'chaos': 20}}, 'items': [{'id': 'a', 'name': 'A', 'image': 'u'}, {'id': 'b', 'name': 'B', 'image': 'u'}],
+            'lines': [{'id': 'a', 'primaryValue': .5}, {'id': 'b', 'primaryValue': 0}, {'id': 'c', 'primaryValue': 1}]}
+    assert prices.ninja(data) == {'A': {'chaos': 10, 'url': 'u'}}
+    real = prices.get
+
+    def fail(url):
+        raise OSError('offline')
+    prices.get = fail
+    try:
+        assert prices.gaps('conquerors') == {}
+    finally:
+        prices.get = real
+    print('poe.ninja ok')
 
 
 def check_update():
@@ -316,15 +381,17 @@ def check_update():
 
 if __name__ == '__main__':
     check_download()
+    check_ninja()
     check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real, book, abyss, fragment, rune = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune)
+        real, book, abyss, fragment, rune, market = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
         real.result()
         book.result()
         abyss.result()
         fragment.result()
         rune.result()
+        market.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])
     print('all ok')

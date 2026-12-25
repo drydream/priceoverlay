@@ -1,4 +1,4 @@
-"""Price labels over the Ritual Favours window, the Expedition rune book and the special stash tabs in Path of Exile 2. Run: python src/app.py
+"""Price labels over the Ritual Favours window, the Expedition rune book, the special stash tabs and the Currency Exchange list in Path of Exile 2. Run: python src/app.py
 
 Only looks at screen pixels: no game memory, no game files, no clicks or keys sent to the game.
 """
@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from PIL import ImageGrab
 
+import exchange
 import expedition
 import match as M
 import stash
@@ -65,6 +66,7 @@ class Reader:
         self.items = items
         self.book = expedition.Book(names or {})
         self.tabs = {stash.PART[t]: stash.Tab(items, places, stash.FRAMES_OWN.get(t, stash.FRAMES)) for t, places in stash.LAYOUT.items()}     # {part: Tab}
+        self.market = exchange.Exchange(items)
         self.divine, self.exalted = items['Divine Orb']['chaos'], items['Exalted Orb']['chaos']
         self.h = None
 
@@ -73,6 +75,7 @@ class Reader:
         self.book.resize(h)
         for t in self.tabs.values():
             t.resize(h)
+        self.market.resize(h)
         self.last = None     # parts, small copy and labels of the last stash grab
         self.k = h / 1080
         self.gx, self.gy, self.cell = M.grid(h)
@@ -187,6 +190,10 @@ class Reader:
         self.last = tuple(parts.items()), small, out
         return out
 
+    def exchange(self, img):
+        """The same for the item list of the Currency Exchange, img a grab of market.box(): price of one."""
+        return [(x, y, *self.label(hit), 's') for hit, x, y in self.market.read(img)]
+
     def label(self, hit):
         name, _, gap, other = hit
         it = self.items[name]
@@ -209,7 +216,7 @@ class Overlay:
     def __init__(self, root):
         self.reader, self.on, self.shown, self.down, self.next = None, True, None, False, 0
         self.status, self.count = 'nogame', 0
-        self.parts = {}                 # {'favours' | 'expedition' | a stash.PART value: False} hides that one
+        self.parts = {}                 # {'favours' | 'expedition' | 'exchange' | a stash.PART value: False} hides that one
         self.root = tk.Toplevel(root)
         self.root.overrideredirect(True)
         self.root.attributes('-topmost', True, '-transparentcolor', KEY)
@@ -255,7 +262,8 @@ class Overlay:
         rd, labels = self.reader, []
         grabs = [(rd.box(), rd.favours) if self.parts.get('favours', True) else None,
                  (rd.book.box(), rd.expedition) if self.parts.get('expedition', True) else None,
-                 (rd.stash_box(self.parts), lambda img: rd.stash(img, self.parts)) if rd.stash_box(self.parts) else None]
+                 (rd.stash_box(self.parts), lambda img: rd.stash(img, self.parts)) if rd.stash_box(self.parts) else None,
+                 (rd.market.box(), rd.exchange) if self.parts.get('exchange', True) else None]
         for b, read in filter(None, grabs):
             grab = ImageGrab.grab((x + b[0], y + b[1], x + b[2], y + b[3]), all_screens=True)
             labels = read(cv2.cvtColor(np.array(grab), cv2.COLOR_RGB2BGR))

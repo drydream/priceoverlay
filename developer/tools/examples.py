@@ -44,16 +44,19 @@ def main():
              ('delirium', 'delirium.png', 1080, (65, 165), 'stash'), ('delirium-pad', 'delirium-pad.png', 1080, (288, 206), 'stash'),
              ('expedition_tab', 'expedition_tab.png', 1080, (0, 161), 'stash'), ('expedition_tab-pad', 'expedition_tab-pad.png', 1080, (222, 202), 'stash'),
              ('fragment', 'fragment.png', 1440, (40, 287), 'stash'), ('fragment-pad', 'fragment-pad.png', 1440, (337, 343), 'stash'),
-             ('rune', 'rune.png', 1440, (30, 240), 'stash'), ('rune-pad', 'rune-pad.png', 1440, (330, 296), 'stash')]
+             ('rune', 'rune.png', 1440, (30, 240), 'stash'), ('rune-pad', 'rune-pad.png', 1440, (330, 296), 'stash'),
+             ('exchange', 'exchange.png', 1440, (525, 172), 'exchange')]
     for part, name, h, (x, y), how in shots:
         rd.resize(h)
         snip = cv2.imread(str(SAMPLES / name))
         page = np.zeros((h, h * 16 // 9, 3), np.uint8)
         sh, sw = snip.shape[:2]
         page[y:y + sh, x:x + sw] = snip
-        b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({})}[how]()
+        b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({}), 'exchange': rd.market.box}[how]()
         grab = page[b[1]:b[3], b[0]:b[2]]
-        labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {})}[how](grab)
+        if how == 'exchange':
+            rd.exchange(grab)       # the first look only notes where the rows are
+        labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {}), 'exchange': rd.exchange}[how](grab)
         assert labels, name
         img = draw(page, labels, round(rd.cell * .27), (x, y, x + sw, y + sh))
         img.save(ROOT / 'src' / f'example-{part}.png', optimize=True)
