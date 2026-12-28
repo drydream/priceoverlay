@@ -19,8 +19,9 @@
 | หน้าต่างในเกม | รายละเอียด | เมาส์+คีย์บอร์ด | จอย |
 |---|---|:---:|:---:|
 | **Currency Exchange** | รายการไอเทมทุกหมวด ป้ายซ่อนตอนเลื่อน แล้วขึ้นใหม่เมื่อหยุด | ✅ | ยังไม่ได้ |
-| **Ritual** | หน้าต่าง Favours | ✅ | ✅ |
+| **Ritual** | หน้าต่าง Favours พร้อมรายการเรียงจากแพงสุดข้างหน้าต่าง | ✅ | ✅ |
 | **Expedition** | สมุด Runeshape Combinations | ✅ | ✅ |
+| **Inventory** | ชี้ไอเทมชิ้นไหน ราคาชิ้นนั้นขึ้นในหัว tooltip (ไม่รวม rare, Uncut Gem, Waystone และของที่สวมอยู่) | ✅ | ยังไม่ได้ |
 | **แท็บพิเศษใน Stash** | Abyss, Ritual, Essence, Delirium, Expedition, Fragment, Rune (ตั้งชื่ออะไรก็ได้ อยู่ในโฟลเดอร์ก็ได้) | ✅ | ✅ |
 
 ## ภาพตัวอย่าง
@@ -97,7 +98,7 @@
 ## ความปลอดภัย
 
 - **ไม่มีการล็อกอิน** ไม่ขอรหัสผ่าน ไม่ขอข้อมูลบัญชีเกมหรือ Steam
-- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune, Stash และ Currency Exchange แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
+- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune, Stash, Currency Exchange และไอเทมที่ชี้ใน Inventory แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
 - ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม ไม่แทรกโค้ดเข้าเกม
 - ไม่กดปุ่มหรือคลิกแทนผู้เล่น
 - ไม่ต้องใช้สิทธิ์ Administrator
@@ -111,8 +112,12 @@
 | ป้าย | ความหมาย |
 |---|---|
 | `1.5d` `12c` `8ex` | Divine, Chaos, Exalted ต่อ 1 ชิ้น (ไม่คูณจำนวนในกอง) |
+| รูปเหรียญหน้าราคา | Inventory: Divine, Chaos หรือ Exalted ตามหน่วยของราคา |
 | `~` นำหน้า | Unique: เป็นราคากลาง ไม่ได้ดู mod |
 | `?` ต่อท้าย | รูปคล้ายไอเทมอื่นที่ราคาต่างกันมาก ให้เช็กเอง |
+| กรอบทอง `#1` | Ritual: ชิ้นที่แพงสุดในหน้าต่าง |
+| กรอบขาว | Ritual: ราคาตั้งแต่ 5 chaos ขึ้นไป |
+| รายการข้างหน้าต่าง | Ritual: เรียงจากแพงสุด ชื่อซ้ำรวมเป็นแถวเดียว (`×2`) ราคาเป็นต่อชิ้น มีเกิน 10 แบบขึ้น `+` ตามจำนวนที่เหลือ จอแคบกว่า 16:9 ไม่ขึ้นรายการ เพราะจะทับ Inventory |
 | ไม่มีป้าย | ไม่รู้จัก, เป็น rare, หรือ defer/ซื้อไปแล้ว |
 | `5.8c (2.9c)  Runic Alloy` | Expedition: ราคารวม (ราคาต่อชิ้น) และชื่อที่อ่านได้ ไว้เทียบกับชื่อในสมุด |
 | `-` | Expedition: ไม่มีราคาใน poe2scout และ poe.ninja หรือบอกราคาเดียวไม่ได้ เช่น สกิล หรือ unique แบบสุ่ม |
@@ -128,7 +133,7 @@
 
 **[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation. If it does not start, use [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip): extract it and run the .exe inside.
 
-Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium, Expedition, Fragment and Rune stash tabs (any tab name, also in a folder), with keyboard or controller UI, and the item list of the Currency Exchange (keyboard UI only for now). Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `poe.ninja` (prices and icons of items poe2scout lacks), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium, Expedition, Fragment and Rune stash tabs (any tab name, also in a folder), with keyboard or controller UI, and the item list of the Currency Exchange and the item under the mouse in your inventory (keyboard UI only for now). Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `poe.ninja` (prices and icons of items poe2scout lacks), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 

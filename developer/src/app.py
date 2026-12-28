@@ -27,8 +27,8 @@ SAFE = ('✓ ไม่มีการล็อกอิน ไม่ขอรห
         '✓ ไม่กดปุ่มหรือคลิกแทนผู้เล่น')
 STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ F6 เพื่อเปิด', DIM),
           'nogame': ('พร้อม รอเปิดเกม', 'เปิด Path of Exile 2 แบบ Windowed Fullscreen', GOLD),
-          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange', GREEN),
-          'wait': ('พร้อม', 'เปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange', GREEN),
+          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange หรือชี้ไอเทมใน Inventory', GREEN),
+          'wait': ('พร้อม', 'เปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange หรือชี้ไอเทมใน Inventory', GREEN),
           'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
@@ -42,7 +42,7 @@ VERSION_TEXT = {'': ('v{old}', CARD, DIM),
 PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'),
          ('ritual_tab', 'แท็บ Ritual ใน Stash'), ('essence', 'แท็บ Essence ใน Stash'), ('delirium', 'แท็บ Delirium ใน Stash'),
          ('expedition_tab', 'แท็บ Expedition ใน Stash'), ('fragment', 'แท็บ Fragment ใน Stash'),
-         ('rune', 'แท็บ Rune ใน Stash'), ('exchange', 'Currency Exchange'))
+         ('rune', 'แท็บ Rune ใน Stash'), ('exchange', 'Currency Exchange'), ('hover', 'ไอเทมที่ชี้ใน Inventory'))
 
 
 class App:
@@ -91,8 +91,9 @@ class App:
             row.pack(fill='x', pady=1)
             tk.Checkbutton(row, text=name, variable=v, command=self.pick_parts, font=('Segoe UI', 10), anchor='w', bg=BG, fg=TEXT,
                            selectcolor=CARD, activebackground=BG, activeforeground=TEXT, bd=0, cursor='hand2').pack(side='left')
-            tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
-                      bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
+            if (pathlib.Path(__file__).parent / f'example-{k}.png').exists():
+                tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
+                          bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
         tk.Frame(r, bg=BG, height=8).pack()
 
         self.text(r, 10, DIM, value='ลีก')

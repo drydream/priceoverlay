@@ -7,29 +7,26 @@ import sys
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'src'))
 import overlay
+import paint
 import prices
 
 SAMPLES = ROOT / 'tests' / 'samples'
 WIDTH = 520     # px of the saved picture
 
 
-def draw(page, labels, size, crop):
+def draw(page, labels, rd, crop, board):
     """Labels as overlay.Overlay.draw() makes them, on page (BGR, game window px); returns crop (x0, y0, x1, y1) of it, grown to hold every label."""
     img = Image.fromarray(cv2.cvtColor(page, cv2.COLOR_BGR2RGB))
-    crop = list(crop)
-    d, font = ImageDraw.Draw(img), ImageFont.truetype('segoeuib.ttf', size)
-    for x, y, text, colour, anchor in labels:
-        box = d.textbbox((x, y), text, font=font, anchor={'s': 'md', 'sw': 'ld'}[anchor])
-        d.rectangle((box[0] - 3, box[1] - 2, box[2] + 3, box[3] + 2), fill='#101014', outline=colour)
-        d.text((x, y), text, fill=colour, font=font, anchor={'s': 'md', 'sw': 'ld'}[anchor])
-        crop = [min(crop[0], box[0] - 10), min(crop[1], box[1] - 10), max(crop[2], box[2] + 10), max(crop[3], box[3] + 10)]
-    img = img.crop(crop)
-    return img.resize((WIDTH, round(img.height * WIDTH / img.width)), Image.LANCZOS)
+    top, x, y = paint.picture(labels, rd.cell, board, {n: i['icon'] for n, i in rd.items.items()})
+    img.paste(top, (x, y), top)
+    img = img.crop((min(crop[0], x - 7), min(crop[1], y - 7), max(crop[2], x + top.width + 7), max(crop[3], y + top.height + 7)))
+    width = round(WIDTH * img.width / (crop[2] - crop[0]))      # the list beside the window makes it wider, not smaller
+    return img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
 
 
 def main():
@@ -54,11 +51,11 @@ def main():
         page[y:y + sh, x:x + sw] = snip
         b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({}), 'exchange': rd.market.box}[how]()
         grab = page[b[1]:b[3], b[0]:b[2]]
-        if how == 'exchange':
-            rd.exchange(grab)       # the first look only notes where the rows are
+        if how in ('exchange', 'favours'):
+            getattr(rd, how)(grab)      # the first look only notes what is there
         labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {}), 'exchange': rd.exchange}[how](grab)
         assert labels, name
-        img = draw(page, labels, round(rd.cell * .27), (x, y, x + sw, y + sh))
+        img = draw(page, labels, rd, (x, y, x + sw, y + sh), rd.board(page.shape[1]) if how == 'favours' else None)
         img.save(ROOT / 'src' / f'example-{part}.png', optimize=True)
         print(part, len(labels), img.size)
 

@@ -18,8 +18,10 @@ HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'src'))
 import exchange
 import expedition
+import inventory
 import match as M
 import overlay
+import paint
 import prices
 import stash
 import update
@@ -87,6 +89,10 @@ def check_real():
     rd = overlay.Reader(items)
     rd.resize(1440)
 
+    def read(img):
+        rd.read(img)        # the first look only notes what is there
+        return rd.read(img)
+
     def grab(name, move=(0, 0)):
         """A sample cut at the keyboard window's grab box, put where it sits in today's box(), moved by move at 1080."""
         snip, (x0, y0, x1, y1) = cv2.imread(f'{HERE}/samples/{name}'), rd.box()
@@ -97,13 +103,41 @@ def check_real():
         img[y:y + h, x:x + w] = snip[:y1 - y0 - y, :x1 - x0 - x]
         return img
     for n, want in enumerate(WANT):     # in order: the hovered cell in 2 keeps its label from 1
-        got = [(c, r, text) for c, r, _, text, _ in rd.read(grab(f'real{n}.png'))]
+        got = [(c, r, text) for c, r, _, text, _ in read(grab(f'real{n}.png'))]
         exp = []
         for (c, r), w in want.items():      # labels sit on the bottom row of an item
             u = items[w].get('unique')
             exp.append((c, r + (items[w]['size'][1] - 1 if u else 0), '~' * bool(u) + overlay.price_text(items[w]['chaos'], rd.divine, rd.exalted)[0]))
         assert sorted(got) == sorted(exp), (n, got, exp)
+        # 2 is 1 with a tooltip over most items: the list keeps them; 1 and 3 are rerolls: nothing of the window before stays
+        assert {k: hit[0] for k, (_, hit) in rd.known.items()} == (WANT[1] if n == 2 else want), (n, rd.known)
     print('real grabs ok:', sum(map(len, WANT)), 'items')
+
+    # the list: dearest first, same items on one row; no list where the inventory would be under it
+    frames, place, rows, more = rd.board(2560)
+    worth = [items[r[0]]['chaos'] for r in rows]
+    assert worth == sorted(worth, reverse=True) and len(rows) + more == len(set(WANT[3].values())) and sum(f[4] for f in frames) == 1, (frames, rows, more)
+    assert place and not rd.board(2304)[1]
+    pic, x, y = paint.picture(rd.favours(grab('real3.png')), rd.cell, (frames, place, rows, more), {r[0]: items[r[0]]['icon'] for r in rows})
+    assert x + pic.width <= 2560 - overlay.INVENTORY * rd.k + 4 and pic.getpixel((place[0] - x + 20, place[1] - y + 9))[3] == 255
+    # a tooltip over the round button is not a closed window
+    img, b = grab('real3.png'), rd.box()
+    img[:round(rd.gy - b[1]) - 9, :round(rd.gx - b[0]) + 99] = 8
+    assert len(read(img)) == len(WANT[3]) and rd.read(np.zeros_like(img)) == [] and not rd.known and rd.board(2560) is None
+    # while the window fades in nothing is read, and a tooltip that leaves needs no reading at all
+    full, match = grab('real1.png'), M.Matcher.match
+    for part in (.3, .5, .7, .9):
+        assert rd.read(cv2.convertScaleAbs(full, alpha=part)) == [] and rd.moving, part
+    want, tip = read(full), full.copy()
+    tip[250:800, 60:600] = tip[250:800, 60:600] // 8
+    assert len(want) == len(WANT[1]) and len(read(tip)) < len(want) and len(rd.known) == len(want) and not rd.moving
+    M.Matcher.match = None
+    try:
+        assert rd.read(full) == want
+    finally:
+        M.Matcher.match = match
+    rd.forget()
+    print('ranked list ok')
 
     # deferred items lose their colour and must lose their label, not turn into another Omen of the same shape
     img = grab('real1.png')
@@ -112,12 +146,12 @@ def check_real():
         x, y = round(rd.gx + c * rd.cell - x0) + 2, round(rd.gy + r * rd.cell - y0) + 2
         cell = img[y:y + s - 4, x:x + s - 4]
         cell[:] = cv2.cvtColor(cv2.cvtColor(cell, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR) * .6
-    rd.read(grab('real1.png'))
-    got = {(c, r) for c, r, *_ in rd.read(img)}
+    read(grab('real1.png'))
+    got = {(c, r) for c, r, *_ in read(img)}
     assert not got & {(1, 7), (0, 2), (2, 2)} and len(got) == len(WANT[1]) - 3, got
     print('deferred items ok')
     rd.resize(1080)
-    got = [(c, r) for c, r, *_ in rd.read(grab('deferred.png'))]
+    got = [(c, r) for c, r, *_ in read(grab('deferred.png'))]
     assert (0, 2) not in got and len(got) == 6, got     # the grey shield, rings, pillar and the rest stay unlabelled
     print('real deferred frame ok')
 
@@ -255,6 +289,60 @@ def check_exchange():
     print('exchange list ok')
 
 
+def check_hover():
+    """The item under the mouse in a drawn inventory: found by its green cells, priced in the tooltip, nothing on empty cells or without green."""
+    items, rng = load(offline=True), np.random.default_rng(3)
+    rd = overlay.Reader(items)
+    some = {}
+    for n, i in items.items():
+        some.setdefault(tuple(i.get('size', (1, 1))), []).append(n)
+    n = 0
+    for h in (1080, 1440):
+        rd.resize(h)
+        w, bag = h * 16 // 9, rd.bag
+        gx, gy = bag.grid(w)
+        for size, names in some.items():
+            for name in rng.choice(names, min(6, len(names)), False):
+                if size[1] > inventory.ROWS or 'Orb' in name:   # numerals: see numeral()
+                    continue
+                page = np.full((h, w, 3), 10, np.uint8)
+                c, r = int(rng.integers(0, inventory.COLS - size[0] + 1)), int(rng.integers(0, inventory.ROWS - size[1] + 1))
+                x, y, m = round(gx + c * rd.cell), round(gy + r * rd.cell), rd.matchers[size]
+                spot = page[y:y + m.size[1], x:x + m.size[0]]
+                draw = lambda back: M.prepare(items[name]['icon'], m.size, size, back)[2].clip(0, 255).astype(np.uint8)[:spot.shape[0], :spot.shape[1]]
+                look = lambda at: rd.hover(lambda b: page[b[1]:b[3], b[0]:b[2]], at, w)
+                mouse = gx + (c + size[0] - .5) * rd.cell, gy + (r + size[1] - .5) * rd.cell
+                spot[:] = draw(M.BLUE)
+                assert look(mouse) == [], name
+                spot[:] = draw(np.array([4, 40, 4], np.float32))
+                area = bag.read(page[slice(*bag.box(w)[1::2]), slice(*bag.box(w)[::2])], bag.under(*mouse, w), w) and bag.area
+                got = look(mouse)
+                if not got:     # its art hides the green, or it is too like another: no price is fine, a wrong one is not
+                    continue
+                assert area == (c, r, c + size[0], r + size[1]) and got[0][4] == 's', (name, area)
+                a, b = items[name]['chaos'], items[bag.hit[0]]['chaos']
+                assert bag.hit[0] == name or abs(a - b) <= 1 or '?' in got[0][2], (name, bag.hit)
+                n += 1
+                # with a tooltip the price ends left of its first line
+                f, line = inventory.TITLES[bool(items[bag.hit[0]].get('unique'))]
+                t = cv2.imread(f'{HERE.parent}/src/{f}')
+                t = cv2.resize(t, None, fx=rd.k * .75, fy=rd.k * .75, interpolation=cv2.INTER_AREA)
+                tx = round(mouse[0] - 400 * rd.k)
+                page[100:100 + t.shape[0], tx:tx + t.shape[1]] = t
+                cv2.putText(page, 'Stack', (tx + 200, round(100 + (line + 5) * rd.k)), 0, .5 * rd.k, (200, 200, 200), 1)
+                (px, py, text, _, anchor, unit), = look(mouse)
+                assert unit == {'d': 'Divine Orb', 'c': 'Chaos Orb', 'x': 'Exalted Orb'}[text.strip('?')[-1]] and anchor == 'se' and tx + 180 < px < tx + 202 and abs(py - 100 - line * rd.k) < 14 * rd.k, (name, px, py)
+                assert look((w - 5, 5)) == [] and look((gx - 5, gy + 5)) == []
+    assert n > 60, n
+    # another item put in the same place is read again
+    page = np.full((h, w, 3), 10, np.uint8)
+    x, y, m = round(gx), round(gy), rd.matchers[1, 1]
+    for name in ('Chaos Orb', 'Exalted Orb'):
+        page[y:y + m.size[1], x:x + m.size[0]] = M.prepare(items[name]['icon'], m.size, (1, 1), np.array([4, 40, 4], np.float32))[2].clip(0, 255)
+        assert look((gx + 30, gy + 30)) and bag.hit[0] == name, (name, bag.hit)
+    print('inventory hover ok:', n, 'items')
+
+
 def check_book():
     """The Expedition book: a real grab at several screen heights, then every recipe drawn on a page."""
     cv2.setNumThreads(1)
@@ -384,7 +472,7 @@ if __name__ == '__main__':
     check_ninja()
     check_update()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real, book, abyss, fragment, rune, market = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange)
+        real, book, abyss, fragment, rune, market, hover = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange), ex.submit(check_hover)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
         real.result()
         book.result()
@@ -392,6 +480,7 @@ if __name__ == '__main__':
         fragment.result()
         rune.result()
         market.result()
+        hover.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])
     print('all ok')

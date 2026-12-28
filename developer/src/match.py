@@ -53,6 +53,12 @@ def occupied(core):
     return core.std() > 10 or med.max() - med.min() > 10
 
 
+def shows(core):
+    """The cell background is visible: no tooltip over the item. Measured .10 and up, under a tooltip up to .08."""
+    b, g, r = (plain(core)[..., i] for i in range(3))
+    return ((b > 16) & (b < 60) & (g < 14) & (r < 14) & (b > np.maximum(g, r) + 12)).mean() > .09
+
+
 def prepare(icon, size, cells=(1, 1), back=BLUE, count=COUNT):
     """Icon over the cell background at `size` (w, h) px, plus weights, see blank()."""
     w, h = cells
@@ -169,17 +175,23 @@ class Matcher:
                 return name, score, v - near[0][0], self.names[k]
         return name, score, -1.0, None
 
-    def follow(self, img, x, y, name):
-        """How far the colours at x, y follow the icon's: near 1, or near 0 for an item drawn without colour."""
+    def follow(self, img, x, y, name, enough=np.inf):
+        """How far the colours at x, y follow the icon's: near 1, or near 0 for an item drawn without colour. Stops looking at `enough`."""
         x, y, (w, h) = round(x), round(y), self.size
         art, want = self.tint[self.names.index(name)]
         pad = plain(img[y - SHIFT:y + h + SHIFT, x - SHIFT:x + w + SHIFT].astype(np.float32))
+        best, d = -np.inf, sorted(range(2 * SHIFT + 1), key=lambda i: abs(i - SHIFT))
         # best of every shift: small coloured details miss each other when a pixel or two off
-        return max(float((ab(pad[j:j + h, i:i + w], self.cells)[art] * want).sum()) for j in range(2 * SHIFT + 1) for i in range(2 * SHIFT + 1)) / (want * want).sum()
+        for j in d:
+            for i in d:
+                best = max(best, float((ab(pad[j:j + h, i:i + w], self.cells)[art] * want).sum()) / (want * want).sum())
+                if best >= enough:
+                    return best
+        return best
 
     def grey(self, img, x, y, name):
         """The item at x, y was just deferred or bought: the game draws it without colour, so Omens of one shape look alike."""
-        return self.follow(img, x, y, name) < GREY
+        return self.follow(img, x, y, name, GREY) < GREY
 
 
 def sure(hit):
