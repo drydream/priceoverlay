@@ -88,6 +88,7 @@
 - **เปิด/ปิดป้าย**: กด `F6`
 - **เลือกที่ขึ้นราคา**: ติ๊กในโปรแกรม ปุ่ม "ดูตัวอย่าง" โชว์หน้าตาป้ายของแต่ละอัน
 - **อัปเดต**: มีเวอร์ชันใหม่ ปุ่มล่างสุดจะเป็นสีทอง กดแล้วเห็นว่ามีอะไรใหม่ และถามก่อนติดตั้ง
+- **ราคาไม่ขึ้น**: กด "แจ้งปัญหา" จะได้ไฟล์ .zip (ภาพหน้าจอเกมกับข้อมูลโปรแกรม) และเปิดโฟลเดอร์ `%LOCALAPPDATA%\PriceOverlay\reports` ให้ ไว้ส่งให้คนที่ช่วยดูปัญหา โปรแกรมไม่ส่งเอง
 - **เลิกใช้**: ปิดหน้าต่างโปรแกรม
 
 ## เปิดไม่ได้?
@@ -98,7 +99,7 @@
 ## ความปลอดภัย
 
 - **ไม่มีการล็อกอิน** ไม่ขอรหัสผ่าน ไม่ขอข้อมูลบัญชีเกมหรือ Steam
-- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune, Stash, Currency Exchange และไอเทมที่ชี้ใน Inventory แล้ววางป้ายราคาทับ ภาพไม่ถูกบันทึกหรือส่งออกไปไหน
+- **เป็นแค่ overlay** ดูภาพหน้าจอบริเวณหน้าต่าง Favours, สมุด rune, Stash, Currency Exchange และไอเทมที่ชี้ใน Inventory แล้ววางป้ายราคาทับ ภาพไม่ถูกส่งออกไปไหน และไม่ถูกบันทึก ยกเว้นตอนกด "แจ้งปัญหา" ซึ่งบันทึกภาพหน้าจอเกมไว้ในเครื่องที่ `%LOCALAPPDATA%\PriceOverlay\reports`
 - ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม ไม่แทรกโค้ดเข้าเกม
 - ไม่กดปุ่มหรือคลิกแทนผู้เล่น
 - ไม่ต้องใช้สิทธิ์ Administrator
@@ -133,7 +134,7 @@
 
 **[Download PriceOverlay.exe](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay.exe)**: one file, no installation. If it does not start, use [PriceOverlay-folder.zip](https://github.com/drydream/priceoverlay/releases/latest/download/PriceOverlay-folder.zip): extract it and run the .exe inside.
 
-Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium, Expedition, Fragment and Rune stash tabs (any tab name, also in a folder), with keyboard or controller UI, and the item list of the Currency Exchange and the item under the mouse in your inventory (keyboard UI only for now). Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `poe.ninja` (prices and icons of items poe2scout lacks), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
+Shows market prices over items in the game. Supported now: the Ritual Favours window, the Expedition Runeshape Combinations book (read from the runes, so it does not depend on the game language) and the Abyss, Ritual, Essence, Delirium, Expedition, Fragment and Rune stash tabs (any tab name, also in a folder), with keyboard or controller UI, and the item list of the Currency Exchange and the item under the mouse in your inventory (keyboard UI only for now). Tick which ones show prices; "ดูตัวอย่าง" shows a sample picture of each. **No login, no account data. It is only an overlay**: it looks at screen pixels and draws labels on top. Pictures are never sent anywhere, and only saved on your PC when you click "แจ้งปัญหา" (report a problem). It does not read game memory, change game files, or send clicks or keys. It only downloads from `api.poe2scout.com` (prices), `poe.ninja` (prices and icons of items poe2scout lacks), `web.poecdn.com` (item icons) and GitHub (new versions, installed only when you click the button). Run the game in Windowed Fullscreen; `F6` turns the labels on and off.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way. Item icons and game art belong to Grinding Gear Games.
 

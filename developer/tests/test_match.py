@@ -9,10 +9,12 @@ import json
 import pathlib
 import sys
 import tempfile
+import zipfile
 from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
+from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'src'))
@@ -23,6 +25,7 @@ import match as M
 import overlay
 import paint
 import prices
+import report
 import stash
 import update
 from prices import load
@@ -467,7 +470,23 @@ def check_update():
     print('update ok')
 
 
+def check_report():
+    log = report.Log()
+    for _ in range(3):
+        print('screen grab failed:', pathlib.Path.home() / 'x.py', file=log)
+    with tempfile.TemporaryDirectory() as d:
+        report.DIR = pathlib.Path(d, 'reports')
+        img = Image.fromarray(np.random.default_rng(1).integers(0, 255, (40, 60, 3), np.uint8))
+        with zipfile.ZipFile(report.save({'status': 'wait'}, log, img)) as z:
+            text = z.read('report.txt').decode()
+            assert 'status: wait' in text and text.count('screen grab failed') == 1 and str(pathlib.Path.home()) not in text, text
+            with z.open('game.png') as f:
+                assert np.array_equal(np.array(Image.open(f)), np.array(img))
+    print('report ok')
+
+
 if __name__ == '__main__':
+    check_report()
     check_download()
     check_ninja()
     check_update()

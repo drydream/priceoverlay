@@ -5,6 +5,7 @@ No login, no account data, no game memory or files, no clicks or keys sent to th
 import ctypes
 import json
 import pathlib
+import subprocess
 import sys
 import threading
 import time
@@ -12,8 +13,11 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
 
+from PIL import ImageGrab
+
 import overlay
 import prices
+import report
 import update
 
 NAME = 'Price Overlay'
@@ -103,7 +107,9 @@ class App:
         self.price = self.text(r, 10, TEXT)
         self.again = tk.Button(r, text='อัปเดตราคาตอนนี้', command=self.start, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
                                bg=CARD, fg=TEXT, activebackground=DIM, disabledforeground=DIM, cursor='hand2')
-        self.again.pack(fill='x', pady=(8, 14))
+        self.again.pack(fill='x', pady=(8, 6))
+        tk.Button(r, text='ราคาไม่ขึ้น? แจ้งปัญหา', command=self.ask_report, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x', pady=(0, 14))
         self.text(r, 9, GREEN, value=SAFE)
         self.ver = tk.Button(r, command=self.click_version, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
                              disabledforeground=DIM, cursor='hand2')
@@ -174,6 +180,50 @@ class App:
             self.button(w, 'ไว้ก่อน', w.destroy)
         else:
             self.button(w, 'ปิด', w.destroy)
+
+    def ask_report(self):
+        w = self.window(f'{NAME} · แจ้งปัญหา')
+        self.text(w, 10, TEXT, value='1. ในเกม เปิดหน้าต่างที่ราคาไม่ขึ้นค้างไว้ เช่น Favours\n'
+                                     '2. กลับมาที่นี่ (Alt+Tab) แล้วกดปุ่มด้านล่าง\n'
+                                     '3. รอ 2 วินาที โฟลเดอร์ที่มีไฟล์ .zip จะเปิดขึ้นมา ส่งไฟล์นั้นให้คนที่ช่วยดูปัญหา')
+        self.text(w, 9, GOLD, value='ในไฟล์มีภาพหน้าจอเกม อาจเห็นชื่อตัวละครและแชต กับข้อมูลโปรแกรม\nโปรแกรมไม่ส่งไฟล์ออกไปเอง')
+        self.button(w, 'ถ่ายภาพเกมตอนนี้', lambda: (w.destroy(), self.start_report()), GOLD)
+        self.button(w, 'ยกเลิก', w.destroy)
+
+    def start_report(self):
+        """Bring the game to the front without our window on it, so the overlay reads it once more and the picture holds only the game."""
+        game = overlay.user32.FindWindowW(None, overlay.TITLE)
+        if game:
+            overlay.user32.SetForegroundWindow(overlay.wintypes.HWND(game))
+        self.root.withdraw()
+        self.root.after(2000, self.save_report, game)
+
+    def save_report(self, game):
+        f, image, o, metric = None, None, self.overlay, overlay.user32.GetSystemMetrics
+        try:
+            rect = overlay.game_rect()
+            if rect:
+                x, y, w, h = rect
+                image = ImageGrab.grab((x, y, x + w, y + h), all_screens=True)
+            f = report.save({'primary screen': (metric(0), metric(1)), 'all screens': (metric(78), metric(79)), 'game window found': bool(game),
+                             'game minimized': bool(game and overlay.user32.IsIconic(overlay.wintypes.HWND(game))), 'game in front (x, y, w, h)': rect,
+                             'on': o.on, 'status': o.status, 'labels': o.count, 'parts': o.parts, 'league': self.league,
+                             'prices': o.reader and len(o.reader.items), 'prices are old': self.failed}, sys.stdout, image)
+        except Exception as e:
+            print('report failed:', e)
+        self.root.deiconify()
+        w = self.window(f'{NAME} · แจ้งปัญหา')
+        if not f:
+            self.text(w, 10, RED, value='สร้างไฟล์ไม่ได้ ถ่ายภาพหน้าจอเองแล้วส่งแทน')
+        else:
+            self.text(w, 10, GREEN, value='ได้ไฟล์แล้ว เปิดโฟลเดอร์ให้แล้ว ส่งไฟล์ที่เลือกไว้ให้คนที่ช่วยดูปัญหา')
+            self.text(w, 10, TEXT, value=f'ไฟล์อยู่ที่\n{f}')
+            if not image:
+                self.text(w, 10, GOLD, value='ไม่มีภาพเกมในไฟล์: ไม่เจอหน้าต่างเกม หรือเกมถูกย่ออยู่\nตั้งเกมเป็น Windowed Fullscreen แล้วลองใหม่ ถ้ายังไม่ได้ส่งไฟล์นี้มาก่อน')
+            self.button(w, 'เปิดโฟลเดอร์อีกครั้ง', lambda: show_file(f), GOLD)
+        self.button(w, 'ปิด', w.destroy)
+        if f:
+            show_file(f)
 
     def click_version(self):
         if self.version == 'failed' or self.version == 'new' and not update.SINGLE:     # that page has the notes too
@@ -306,6 +356,11 @@ def put(widget, **new):
         widget.configure(**new)
 
 
+def show_file(f):
+    """Open its folder with the file selected."""
+    subprocess.Popen(f'explorer /select,"{f}"')
+
+
 def settings():
     try:
         s = json.loads((prices.DIR / 'settings.json').read_text(encoding='utf-8'))
@@ -329,6 +384,8 @@ def pick(names):
 
 
 def main():
+    if sys.stdout is None:      # the .exe has no console
+        sys.stdout = sys.stderr = report.Log()
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
     kernel32.CreateMutexW.restype, kernel32.CloseHandle.argtypes = ctypes.c_void_p, [ctypes.c_void_p]

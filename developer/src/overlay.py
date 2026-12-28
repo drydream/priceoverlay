@@ -9,6 +9,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')   # before numpy loads: leave
 
 import pathlib
 import time
+import traceback
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from ctypes import wintypes
@@ -349,7 +350,7 @@ class Overlay:
         try:
             self.tick()
         except Exception as e:    # screen grab fails while the PC is locked or switching display mode
-            print('screen grab failed:', e)
+            print('screen grab failed:', e, traceback.format_exc())
             self.status = 'error'
             self.draw(None, [])
             self.next = time.monotonic() + TICK / 1000
