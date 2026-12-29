@@ -157,6 +157,10 @@ def check_real():
     got = [(c, r) for c, r, *_ in read(grab('deferred.png'))]
     assert (0, 2) not in got and len(got) == 6, got     # the grey shield, rings, pillar and the rest stay unlabelled
     print('real deferred frame ok')
+    rd.resize(1280)     # 16:10 with a controller
+    got = {(c, r) for c, r, *_ in read(grab('favours-pad-1610.png', (-158, 42)))}
+    assert got == {(0, 0), (1, 0), (0, 2), (0, 3), (1, 3), (0, 4), (0, 7), (0, 8), (0, 9)}, got
+    print('16:10 controller ok')
 
 
 def check_abyss():

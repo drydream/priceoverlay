@@ -36,7 +36,7 @@ KEY = '#010203'                     # this colour is see-through
 ANCHOR = (283, 137, 40)             # x, y, size at 1080: the round "i" button of the Favours window
 LIST_X, LIST_ROWS = 980, 10         # left edge at 1080 of the ranked list, between the Favours window and the inventory; rows at most
 INVENTORY = 664                     # width at 1080 of the inventory, on the right edge of the game window
-MOVES = ((0, 0), (-84, 42))         # the Favours window with keyboard, and with a controller (measured on a grab)
+MOVES = ((0, 0), (-84, 42), (-158, 42))   # the Favours window with keyboard, with a controller, and with a controller at 16:10 (measured on grabs)
 
 user32 = ctypes.windll.user32
 user32.GetForegroundWindow.restype = wintypes.HWND
