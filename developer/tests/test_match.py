@@ -127,6 +127,11 @@ def check_real():
     assert place and not rd.board(2304)[1]
     pic, x, y = paint.picture(rd.favours(grab('real3.png')), rd.cell, (frames, place, rows, more), {r[0]: items[r[0]]['icon'] for r in rows})
     assert x + pic.width <= 2560 - overlay.INVENTORY * rd.k + 4 and pic.getpixel((place[0] - x + 20, place[1] - y + 9))[3] == 255
+    # the list fades while the mouse is on an item, not beside one
+    spot = lambda c, r: (rd.gx + (c + .5) * rd.cell, rd.gy + (r + .5) * rd.cell)
+    used = {a for k, (size, _) in rd.known.items() for a in overlay.cover(k, size)}
+    assert all(rd.favour(*spot(c, r)) == ((c, r) in used) for c in range(-1, M.COLS + 1) for r in range(-1, M.ROWS + 1)) and used
+    assert paint.ranking(rows, more, rd.cell, {r[0]: items[r[0]]['icon'] for r in rows}).getpixel((20, 9))[3] == 255
     # a tooltip over the round button is not a closed window
     img, b = grab('real3.png'), rd.box()
     img[:round(rd.gy - b[1]) - 9, :round(rd.gx - b[0]) + 99] = 8

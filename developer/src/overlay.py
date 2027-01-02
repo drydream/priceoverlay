@@ -38,6 +38,7 @@ UNITS = {'d': 'Divine Orb', 'c': 'Chaos Orb', 'x': 'Exalted Orb'}     # by the l
 KEY = '#010203'                     # this colour is see-through
 OUT = 26                            # px at 1080 from the inventory grid to the outside of its window
 ANCHOR = (283, 137, 40)             # x, y, size at 1080: the round "i" button of the Favours window
+LIST_ALPHA, LIST_HOVER = .7, .15     # how solid that list is, and while the mouse is on a Ritual item
 LIST_X, LIST_ROWS = 980, 10         # left edge at 1080 of the ranked list, between the Favours window and the inventory; rows at most
 INVENTORY = 664                     # width at 1080 of the inventory, on the right edge of the game window
 MOVES = ((0, 0), (-84, 42), (-158, 42))   # the Favours window with keyboard, with a controller, and with a controller at 16:10 (measured on grabs)
@@ -275,6 +276,13 @@ class Reader:
         place = (x, round(gy)) if x + paint.PANEL_W * self.cell <= width - INVENTORY * self.k else None
         return frames, place, rows[:LIST_ROWS], max(0, len(rows) - LIST_ROWS)
 
+    def favour(self, x, y):
+        """Is there a Ritual item at x, y in the game window."""
+        if not self.known:
+            return False
+        k = int((x - self.gx - self.move[0] * self.k) // self.cell), int((y - self.gy - self.move[1] * self.k) // self.cell)
+        return any(k in cover(at, size) for at, (size, _) in self.known.items())
+
     def favours(self, img):
         """read() as [(x, bottom y, text, colour, anchor)] in the game window."""
         got = self.read(img)
@@ -446,20 +454,36 @@ class Overlay:
         self.stale = False              # LOOK changed: the worker makes the labels again
         self.turn, self.sea = 0, False  # looks so far; the Island Rumours window was open at the last one
         self.parts = {}                 # {'favours' | 'expedition' | 'exchange' | 'rumours' | 'tab' | 'bag' | 'hover' | a stash.PART value: False} hides that one
-        self.root = tk.Toplevel(root)
-        self.root.overrideredirect(True)
-        self.root.attributes('-topmost', True, '-transparentcolor', KEY)
-        self.canvas = tk.Canvas(self.root, bg=KEY, highlightthickness=0)
-        self.canvas.pack(fill='both', expand=True)
-        self.root.geometry('1x1+0+0')
-        self.root.update()
-        h = user32.GetAncestor(self.root.winfo_id(), 2)
+        self.root, self.canvas = self.glass(root)
+        self.side, self.side_canvas = self.glass(root)      # the ranked list: a window of its own, because it is fainter than the labels
+        self.faint = None
+        self.loop()
+
+    @staticmethod
+    def glass(root):
+        """(window, canvas) that shows only what is drawn on it, lets every click through and is not in screen grabs."""
+        top = tk.Toplevel(root)
+        top.overrideredirect(True)
+        top.attributes('-topmost', True, '-transparentcolor', KEY)
+        canvas = tk.Canvas(top, bg=KEY, highlightthickness=0)
+        canvas.pack(fill='both', expand=True)
+        top.geometry('1x1+0+0')
+        top.update()
+        h = user32.GetAncestor(top.winfo_id(), 2)
         # layered, click-through, no taskbar button, never takes focus from the game
         user32.SetWindowLongPtrW(h, -20, user32.GetWindowLongPtrW(h, -20) | 0x80000 | 0x20 | 0x80 | 0x08000000)
         # keep our labels out of the screen grab: a label over an icon hides it, so labels would blink on and off
         if not user32.SetWindowDisplayAffinity(wintypes.HWND(h), 0x11):
             raise OSError('needs Windows 10 version 2004 or later')
-        self.loop()
+        return top, canvas
+
+    def fade(self, rect):
+        """The list lets the game through, and nearly all of it while the mouse is on an item: its tooltip opens there."""
+        at = rect and self.reader.favour(*mouse(rect))
+        faint = LOOK['alpha'] / 100 * (LIST_HOVER if at else LIST_ALPHA)
+        if faint != self.faint:
+            self.faint = faint
+            self.side.attributes('-alpha', faint)
 
     def toggle(self):
         self.on = not self.on
@@ -496,6 +520,8 @@ class Overlay:
             if seen == (rect, rd):      # not when the game window moved, closed or got other prices meanwhile
                 self.status, self.count = 'show' if labels or board else 'wait', len(rd.known) if board else len(labels)
                 self.draw(rect[:2], labels, board)
+        if self.reader:
+            self.fade(rect)
         over = rect and rd.bag.h == rect[3] and self.parts.get('hover', True) and rd.bag.under(*mouse(rect), rect[2])
         if over != self.over:       # do not wait for the next look when the mouse goes to another item
             self.over, self.next = over, 0
@@ -562,15 +588,20 @@ class Overlay:
         if (origin, labels, board) == self.shown:
             return
         self.shown = origin, labels, board
-        self.canvas.delete('all')
-        if not labels and not (board and (board[0] or board[1])):
-            return self.root.geometry('1x1+0+0')
-        names = [r[0] for r in board[2]] if board else []
-        icons = {n: self.reader.items[n]['icon'] for n in names + [n for a in labels for n in a[5:]]}
-        img, x, y = paint.picture(labels, self.reader.cell, board, icons, LOOK['size'] / 100)
+        frames, place, rows, more = board or ((), None, (), 0)
+        icons = {n: self.reader.items[n]['icon'] for n in [r[0] for r in rows] + [n for a in labels for n in a[5:]]}
+        self.put(self.root, self.canvas, origin, *(paint.picture(labels, self.reader.cell, (frames, None, (), 0), icons, LOOK['size'] / 100) if labels or frames else (None, 0, 0)))
+        self.put(self.side, self.side_canvas, origin, *((paint.ranking(rows, more, self.reader.cell, icons), *place) if place else (None, 0, 0)))
+
+    @staticmethod
+    def put(top, canvas, origin, img, x, y):
+        """Show img at x, y in the game window; None: nothing."""
+        canvas.delete('all')
+        if not img:
+            return top.geometry('1x1+0+0')
         # the window has no half see-through pixels: each is ours or the game's
         page = Image.new('RGB', img.size, KEY)
         page.paste(img.convert('RGB'), mask=img.getchannel('A').point(lambda a: 255 * (a > 127)))
-        self.photo = tk.PhotoImage(data=b'P6 %d %d 255 ' % page.size + page.tobytes())      # kept, or Tk shows nothing
-        self.canvas.create_image(0, 0, image=self.photo, anchor='nw')
-        self.root.geometry(f'{page.width}x{page.height}+{origin[0] + x}+{origin[1] + y}')
+        canvas.photo = tk.PhotoImage(data=b'P6 %d %d 255 ' % page.size + page.tobytes())      # kept, or Tk shows nothing
+        canvas.create_image(0, 0, image=canvas.photo, anchor='nw')
+        top.geometry(f'{page.width}x{page.height}+{origin[0] + x}+{origin[1] + y}')

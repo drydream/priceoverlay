@@ -60,6 +60,14 @@ def panel(d, img, x, y, rows, more, cell, icons):
         d.text((x + w / 2, y + (HEAD + (len(rows) + .5) * ROW) * cell), f'+{more}', DIM, bold, 'mm')
 
 
+def ranking(rows, more, cell, icons):
+    """The list alone, as an RGBA image."""
+    w, h = panel_size(rows, more, cell)
+    img = Image.new('RGBA', (w + 1, h + 1))
+    panel(ImageDraw.Draw(img), img, 0, 0, rows, more, cell, icons)
+    return img
+
+
 def picture(labels, cell, board=None, icons=None, scale=1):
     """(RGBA image, x, y of its top left in the game window) for labels [(x, y, text, colour, anchor[, name of the icon before the text])].
 
