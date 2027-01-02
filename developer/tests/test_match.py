@@ -11,7 +11,8 @@ import re
 import sys
 import tempfile
 import zipfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -419,6 +420,29 @@ def check_finder():
     print('stash search ok')
 
 
+def check_start():
+    """The program from a cold start: a reader that has read nothing yet, a real book on the screen, then prices."""
+    page, book = np.zeros((1080, 1920, 3), np.uint8), cv2.imread(f'{HERE}/samples/book.png')
+    page[57:57 + book.shape[0], 3:3 + book.shape[1]] = book
+    rd = overlay.Reader(load(offline=True), prices.by_name())
+    o = object.__new__(overlay.Overlay)
+    o.reader, o.on, o.over, o.base, o.job, o.next, o.stale, o.turn, o.sea, o.parts, o.faint = rd, True, None, None, None, 0, False, 0, False, {}, None
+    o.worker, o.side, o.status, drawn = ThreadPoolExecutor(1), SimpleNamespace(attributes=lambda *a: None), '', []
+    o.draw = lambda origin, labels, board=None: drawn.append(labels)
+    real = overlay.game_rect, overlay.mouse, overlay.ImageGrab
+    overlay.game_rect, overlay.mouse = lambda: (0, 0, 1920, 1080), lambda rect: (1000, 300)
+    overlay.ImageGrab = SimpleNamespace(grab=lambda b, all_screens: Image.fromarray(page[..., ::-1].copy()).crop(b))
+    try:
+        o.tick()
+        o.job[1].result()
+        o.tick()
+        assert o.status == 'show' and len(drawn[-1]) == 6, (o.status, drawn)
+    finally:
+        overlay.game_rect, overlay.mouse, overlay.ImageGrab = real
+        o.worker.shutdown()
+    print('cold start ok')
+
+
 def check_look():
     """Every unit gives a short text, and a changed unit reaches labels that were already read."""
     want = {'auto': ['2.0d', '30c', '1.0c', '5ex', '<1ex'], 'divine': ['2.0d', '0.60d', '0.02d', '0.01d', '<.01d'],
@@ -683,8 +707,9 @@ if __name__ == '__main__':
     check_update()
     check_look()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        sea, counts, real, book, abyss, fragment, rune, market, grids, hover = ex.submit(check_rumours), ex.submit(check_count), ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange), ex.submit(check_bag), ex.submit(check_hover)
+        start, sea, counts, real, book, abyss, fragment, rune, market, grids, hover = ex.submit(check_start), ex.submit(check_rumours), ex.submit(check_count), ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange), ex.submit(check_bag), ex.submit(check_hover)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
+        start.result()
         sea.result()
         counts.result()
         real.result()

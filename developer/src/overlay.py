@@ -101,6 +101,7 @@ class Reader:
         self.totals = []     # labels with the worth of a whole inventory or stash tab; tick() empties it before each look
         self.divine, self.exalted = items['Divine Orb']['chaos'], items['Exalted Orb']['chaos']
         self.h = None
+        self.known = {}     # see forget(); the window's thread looks at it before the first resize()
 
     def resize(self, h):
         self.h = h
