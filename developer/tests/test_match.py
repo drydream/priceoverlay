@@ -7,6 +7,7 @@ os.environ['OPENBLAS_NUM_THREADS'] = '1'    # the parts run side by side
 import hashlib
 import json
 import pathlib
+import re
 import sys
 import tempfile
 import zipfile
@@ -21,6 +22,7 @@ sys.path.insert(0, str(HERE.parent / 'src'))
 import bag
 import exchange
 import expedition
+import finder
 import inventory
 import match as M
 import overlay
@@ -376,6 +378,42 @@ def check_rumours():
     print('island rumours ok')
 
 
+def check_finder():
+    """Each pattern finds its own mod and no other one, and every lowest roll splits the rolls at the right place."""
+    hit = lambda q, t: all(re.search(p.removeprefix('!'), t, re.I | re.M) is None if p[0] == '!' else re.search(p, t, re.I | re.M) for p in re.findall('"([^"]+)"', q))
+    texts = {k: (HERE / f'samples/{k}-mods.txt').read_text(encoding='utf-8').splitlines() for k in ('tablet', 'waystone')}
+    roll = lambda t, n: t.replace('##%', '30%').replace('up to #%', 'up to 100%').replace('#', str(n))
+    plain = lambda t: re.sub(r'(#|an) additional|s\b', '', t)       # one and many of the same mod
+    for mods, kind in (((*finder.COMMON, *sum(finder.TABLETS.values(), ())), 'tablet'), (finder.AVOID, 'waystone')):
+        for m in mods:
+            own = [t for t in texts[kind] if re.search(finder.pattern(m), roll(t, 7), re.I)]
+            assert len({plain(t) for t in own}) == 1, (m, own)
+            for least in range(m[2], m[3] + 1) if len(m) > 2 else ():
+                for n in range(m[2], m[3] + 1):
+                    t = roll(own[0], n) if n > 1 or len(own) == 1 else 'Ritual Altars in Map allow rerolling Favours an additional time'
+                    assert bool(re.search(finder.pattern(m, least), t, re.I)) == (n >= least), (m, least, n, finder.pattern(m, least))
+    names = ('Item Rarity', 'Pack Size', 'Monster Rarity', 'Monster Effectiveness', 'Waystone Drop Chance')
+    page = lambda tier, rolls, extra='': f'Waystone (Tier {tier})\nRevives Available: 0\n' + '\n'.join(f'{n}: +{v}%' for n, v in zip(names, rolls)) + '\n' + extra
+    for i, m in enumerate(finder.WAYSTONE):
+        assert m[0] == names[i]
+        for least in (*range(2, 130), 200):
+            for n in (1, 5, 9, 10, 19, 20, 99, 100, 101, 109, 110, 119, 120, 199, 200, 250, least - 1, least, least + 1):
+                v = [1] * 5
+                v[i] = n
+                assert hit(finder.search('Waystone', want=[(m, least)]), page(15, v)) == (n >= least), (m, least, n, finder.pattern(m, least))
+    for least in range(1, 17):
+        assert [n for n in range(1, 17) if hit(finder.search('Waystone', [(finder.TIER, least)]), page(n, [5] * 5))] == list(range(least, 17)), least
+    # a whole search: all, any one, and not with a mod to avoid
+    a, b = (finder.TABLETS['Abyss'][0], 15), (finder.COMMON[0], 12)
+    tab = lambda d, e: f'Abyss Tablet\n10 uses remaining\nAbysses in Map have {d}% increased chance to lead to an Abyssal Depths\nMonsters have {e}% increased Effectiveness'
+    both, one = (finder.search('Abyss', [(finder.NEW, None)], [a, b], every=e) for e in (True, False))
+    assert [hit(both, tab(*v)) for v in ((15, 12), (14, 12), (15, 11))] == [True, False, False] and [hit(one, tab(*v)) for v in ((15, 11), (14, 12), (14, 11))] == [True, True, False]
+    assert not hit(one, tab(20, 15).replace('Abyss Tablet', 'Ritual Tablet')) and not hit(one, tab(20, 15).replace('10 uses', '9 uses'))
+    chaos = finder.search('Waystone', want=[(finder.WAYSTONE[0], 40)], avoid=finder.AVOID[:4])
+    assert hit(chaos, page(15, [40] * 5)) and not hit(chaos, page(15, [40] * 5, 'Monsters deal 20% of Damage as Extra Chaos')), chaos
+    print('stash search ok')
+
+
 def check_look():
     """Every unit gives a short text, and a changed unit reaches labels that were already read."""
     want = {'auto': ['2.0d', '30c', '1.0c', '5ex', '<1ex'], 'divine': ['2.0d', '0.60d', '0.02d', '0.01d', '<.01d'],
@@ -634,6 +672,7 @@ def check_report():
 
 if __name__ == '__main__':
     check_report()
+    check_finder()
     check_download()
     check_ninja()
     check_update()

@@ -15,6 +15,7 @@ from tkinter import messagebox, ttk
 
 from PIL import ImageGrab
 
+import finder
 import overlay
 import prices
 import report
@@ -112,8 +113,11 @@ class App:
                 continue
             tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
                       bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
-        tk.Button(r, text='ตั้งค่าป้ายราคา', command=self.show_look, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
-                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x', pady=8)
+        pair = tk.Frame(r, bg=BG)
+        pair.pack(fill='x', pady=8)
+        for text, command, gap in (('ตั้งค่าป้ายราคา', self.show_look, (0, 6)), ('ค้นหา Tablet / Waystone', self.show_finder, 0)):
+            tk.Button(pair, text=text, command=command, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+                      bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='left', expand=True, fill='x', padx=gap)
 
         self.text(r, 10, DIM, value='ลีก')
         self.box = ttk.Combobox(r, state='disabled', font=('Segoe UI', 10), width=38)
@@ -166,6 +170,75 @@ class App:
         overlay.LOOK[k] = value
         self.overlay.restyle()
         save_settings(look=overlay.LOOK)
+
+    def show_finder(self, kind=finder.WAY):
+        """Pick mods, copy a text for the game's own stash search."""
+        w = self.window('ค้นหา Tablet / Waystone ใน Stash')
+        way = kind == finder.WAY
+        top = tk.Frame(w, bg=BG)
+        top.pack(fill='x', pady=(0, 8))
+        names = [k if k == finder.WAY else k + ' Tablet' for k in finder.KINDS]
+        what = ttk.Combobox(top, state='readonly', values=names, font=('Segoe UI', 10), width=20)
+        what.set(names[finder.KINDS.index(kind)])
+        what.pack(side='left')
+        what.bind('<<ComboboxSelected>>', lambda _: self.show_finder(finder.KINDS[what.current()]))
+        ways = ['ต้องมีครบทุกข้อที่ติ๊ก', 'มีข้อใดข้อหนึ่งก็พอ']
+        every = ttk.Combobox(top, state='readonly', values=ways, font=('Segoe UI', 10), width=22)
+        every.set(ways[0])
+        every.pack(side='right')
+        groups = {'must': [finder.TIER, finder.SIX] if way else [finder.NEW], 'want': finder.WAYSTONE if way else finder.TABLETS[kind] + finder.COMMON, 'avoid': finder.AVOID if way else ()}
+        picked, rows = [], tk.Frame(w, bg=BG)
+        rows.pack(fill='x')
+        out = tk.StringVar(w)
+
+        def update(*_):
+            chosen = {g: [] for g in groups}
+            for g, mod, on, least in picked:
+                if on.get():
+                    n = least.get().strip()
+                    chosen[g].append(mod if g == 'avoid' else (mod, int(n) if n.isascii() and n.isdigit() else None))
+            text = finder.search(kind, **chosen, every=every.current() == 0)
+            out.set(text)
+            put(size, text=f'{len(text)}/{finder.LONGEST} ตัวอักษร' + (' · ยาวเกินที่เกมรับ เอาบางข้อออก' if len(text) > finder.LONGEST else ''), fg=RED if len(text) > finder.LONGEST else DIM)
+            put(copy, state='normal' if 0 < len(text) <= finder.LONGEST else 'disabled', text='ก๊อป')
+
+        def add(column, title, group, mods):
+            if not mods:
+                return
+            f = tk.Frame(column, bg=BG)
+            f.pack(fill='x', pady=(0, 6))
+            tk.Label(f, text=title, bg=BG, fg=GOLD, font=('Segoe UI', 10, 'bold'), anchor='w').pack(fill='x')
+            for mod in mods:
+                row, on, least = tk.Frame(f, bg=BG), tk.BooleanVar(w), tk.StringVar(w)
+                row.pack(fill='x')
+                picked.append((group, mod, on, least))
+                tk.Checkbutton(row, text=mod[0], variable=on, command=update, font=('Segoe UI', 10), anchor='w', bg=BG, fg=TEXT,
+                               selectcolor=CARD, activebackground=BG, activeforeground=TEXT, bd=0, cursor='hand2').pack(side='left')
+                if len(mod) > 2:
+                    tk.Entry(row, textvariable=least, width=4, font=('Segoe UI', 10), bg=CARD, fg=TEXT, insertbackground=TEXT, relief='flat', justify='center').pack(side='right')
+                    tk.Label(row, text='ขั้นต่ำ' if mod[3] > 99 else f'ขั้นต่ำ ({mod[2]}-{mod[3]})', bg=BG, fg=DIM, font=('Segoe UI', 9)).pack(side='right', padx=(16, 4))
+                    # a number typed is a mod wanted
+                    least.trace_add('write', lambda *_, on=on, least=least: (on.set(bool(least.get().strip()) or on.get()), update()))
+        left, right = (tk.Frame(rows, bg=BG) for _ in range(2))
+        left.pack(side='left', anchor='n', padx=(0, 20))
+        right.pack(side='left', anchor='n')
+        add(left, 'เงื่อนไขหลัก', 'must', groups['must'])
+        add(left, 'ค่าที่อยากได้' if way else f'mod ของ {kind}', 'want', finder.WAYSTONE if way else finder.TABLETS[kind])
+        add(right, 'mod ที่มีได้ทุก Tablet', 'want', () if way else finder.COMMON)
+        add(right, 'ไม่เอาใบที่มี', 'avoid', groups['avoid'])
+        tk.Label(w, textvariable=out, bg=CARD, fg=TEXT, font=('Consolas', 10), justify='left', anchor='nw', wraplength=560, height=5, padx=10, pady=8).pack(fill='x', pady=(4, 2))
+        size = tk.Label(w, bg=BG, fg=DIM, font=('Segoe UI', 9), anchor='w')
+        size.pack(fill='x')
+
+        def to_clipboard():
+            self.root.clipboard_clear()
+            self.root.clipboard_append(out.get())
+            put(copy, text='ก๊อปแล้ว · วางในช่องค้นหาของ Stash')
+        copy = tk.Button(w, command=to_clipboard, font=('Segoe UI', 11, 'bold'), relief='flat', bd=0, pady=6, bg=GOLD, fg=BG, disabledforeground=DIM, activebackground=DIM, cursor='hand2')
+        copy.pack(fill='x', pady=(4, 0))
+        tk.Label(w, text='ใช้ได้กับเกมภาษาอังกฤษ · ช่องขั้นต่ำเว้นว่างได้ = ค่าเท่าไหร่ก็ได้', bg=BG, fg=DIM, font=('Segoe UI', 9)).pack(pady=(6, 0))
+        every.bind('<<ComboboxSelected>>', update)
+        update()
 
     def show_example(self, part):
         """A picture of what the labels look like on that part, until the user closes it. One at a time."""
