@@ -1,6 +1,6 @@
 """Makes src/example-*.png, the pictures the control window shows when a part is ticked: a test sample with the labels drawn on it.
 
-Run after python src/prices.py: python tools/examples.py
+Run after python src/prices.py: python tools/examples.py [part ...]
 """
 import pathlib
 import sys
@@ -11,6 +11,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / 'src'))
+import bag
 import overlay
 import paint
 import prices
@@ -42,20 +43,25 @@ def main():
              ('expedition_tab', 'expedition_tab.png', 1080, (0, 161), 'stash'), ('expedition_tab-pad', 'expedition_tab-pad.png', 1080, (222, 202), 'stash'),
              ('fragment', 'fragment.png', 1440, (40, 287), 'stash'), ('fragment-pad', 'fragment-pad.png', 1440, (337, 343), 'stash'),
              ('rune', 'rune.png', 1440, (30, 240), 'stash'), ('rune-pad', 'rune-pad.png', 1440, (330, 296), 'stash'),
-             ('exchange', 'exchange.png', 1440, (525, 172), 'exchange')]
+             ('exchange', 'exchange.png', 1440, (525, 172), 'exchange'),
+             ('bag', 'bag.png', 1440, (1660, 740), 'bag'), ('bag-pad', 'bag-pad.png', 1080, (1090, 530), 'bag'),
+             ('rumours', 'rumours2.png', 1080, (200, 200), 'rumours')]
     for part, name, h, (x, y), how in shots:
+        if sys.argv[1:] and part not in sys.argv[1:]:
+            continue
         rd.resize(h)
         snip = cv2.imread(str(SAMPLES / name))
         page = np.zeros((h, h * 16 // 9, 3), np.uint8)
         sh, sw = snip.shape[:2]
         page[y:y + sh, x:x + sw] = snip
-        b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({}), 'exchange': rd.market.box}[how]()
+        b = {'favours': rd.box, 'expedition': rd.book.box, 'stash': lambda: rd.stash_box({}), 'exchange': rd.market.box, 'bag': lambda: bag.area('bag', h * 16 // 9, h), 'rumours': lambda: (0, 0, h * 16 // 9, h)}[how]()
         grab = page[b[1]:b[3], b[0]:b[2]]
         if how in ('exchange', 'favours'):
             getattr(rd, how)(grab)      # the first look only notes what is there
-        labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {}), 'exchange': rd.exchange}[how](grab)
+        rd.totals = []
+        labels = {'favours': rd.favours, 'expedition': rd.expedition, 'stash': lambda g: rd.stash(g, {}), 'exchange': rd.exchange, 'bag': lambda g: rd.grid(g, 'bag', b[0]), 'rumours': rd.rumours.labels}[how](grab)
         assert labels, name
-        img = draw(page, labels, rd, (x, y, x + sw, y + sh), rd.board(page.shape[1]) if how == 'favours' else None)
+        img = draw(page, labels + rd.totals, rd, (x, y, x + sw, y + sh), rd.board(page.shape[1]) if how == 'favours' else None)
         img.save(ROOT / 'src' / f'example-{part}.png', optimize=True)
         print(part, len(labels), img.size)
 

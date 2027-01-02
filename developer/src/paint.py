@@ -11,8 +11,8 @@ ANCHORS = {'s': 'md', 'sw': 'ld', 'se': 'rd'}       # label anchors in PIL's wor
 
 
 @lru_cache(None)
-def font(size, bold=True):
-    return ImageFont.truetype('segoeuib.ttf' if bold else 'seguisb.ttf', size)
+def font(size, bold=True, thai=False):
+    return ImageFont.truetype('LeelaUIb.ttf' if thai else 'segoeuib.ttf' if bold else 'seguisb.ttf', size)     # Segoe UI has no Thai
 
 
 def fit(text, f, width):
@@ -60,17 +60,19 @@ def panel(d, img, x, y, rows, more, cell, icons):
         d.text((x + w / 2, y + (HEAD + (len(rows) + .5) * ROW) * cell), f'+{more}', DIM, bold, 'mm')
 
 
-def picture(labels, cell, board=None, icons=None):
+def picture(labels, cell, board=None, icons=None, scale=1):
     """(RGBA image, x, y of its top left in the game window) for labels [(x, y, text, colour, anchor[, name of the icon before the text])].
 
     board: None or (frames, place, rows, more): frames [(x0, y0, x1, y1, is the best)] around items, place (x, y) of the list or None, rows and more see panel().
+    scale: size of the label texts.
     """
-    f, edge = font(round(cell * .27)), max(1, round(cell * .035))
-    n, pills = round(cell * .32), []
+    size, edge = round(cell * .27 * scale), max(1, round(cell * .035))
+    face = lambda text: font(size, thai=any('\u0e00' <= c <= '\u0e7f' for c in text))
+    n, pills = round(cell * .32 * scale), []
     for x, y, text, colour, anchor, *unit in labels:
-        a, more_w = f.getbbox(text, anchor=ANCHORS[anchor]), (n + 3) * len(unit)
+        a, more_w = face(text).getbbox(text, anchor=ANCHORS[anchor]), (n + 3) * len(unit)
         left = x + a[0] - 4 - more_w * {'s': .5, 'sw': 0, 'se': 1}[anchor]
-        pills.append((left, y - f.size * 1.32, left + a[2] - a[0] + 8 + more_w, y))
+        pills.append((left, y - size * 1.32, left + a[2] - a[0] + 8 + more_w, y))
     frames, place, rows, more = board or ((), None, (), 0)
     boxes = pills + [b[:4] for b in frames]
     if place:
@@ -91,7 +93,7 @@ def picture(labels, cell, board=None, icons=None):
             art = shrunk(icons[name], n)
             img.paste(art, (round(a + 4 - x0 + (n - art.width) / 2), round((b + e) / 2 - y0 - art.height / 2)), art)
             a += n + 3
-        d.text((a + 4 - x0, (b + e) / 2 - y0), text, colour, f, 'lm')
+        d.text((a + 4 - x0, (b + e) / 2 - y0), text, colour, face(text), 'lm')
     for a, b, c, e, best in frames:
         if best:
             tag = font(round(cell * .22))

@@ -29,11 +29,11 @@ SAFE = ('✓ ไม่มีการล็อกอิน ไม่ขอรห
         '✓ เป็นแค่ overlay: ดูภาพหน้าจอแล้ววางป้ายราคาทับ\n'
         '✓ ไม่อ่านหน่วยความจำเกม ไม่แก้ไฟล์เกม\n'
         '✓ ไม่กดปุ่มหรือคลิกแทนผู้เล่น')
-STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ F6 เพื่อเปิด', DIM),
+STATUS = {'off': ('ปิดอยู่', 'กดปุ่มด้านล่างหรือ {key} เพื่อเปิด', DIM),
           'nogame': ('พร้อม รอเปิดเกม', 'เปิด Path of Exile 2 แบบ Windowed Fullscreen', GOLD),
-          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange หรือชี้ไอเทมใน Inventory', GREEN),
-          'wait': ('พร้อม', 'เปิด Favours, สมุด rune, แท็บพิเศษใน Stash หรือ Currency Exchange หรือชี้ไอเทมใน Inventory', GREEN),
-          'show': ('กำลังแสดงราคา', '{} ชิ้น', GREEN),
+          'back': ('พร้อม เจอเกมแล้ว', 'กลับไปที่เกม แล้วเปิดหน้าต่างที่ติ๊กไว้ด้านล่าง', GREEN),
+          'wait': ('พร้อม', 'เปิดหน้าต่างที่ติ๊กไว้ด้านล่าง', GREEN),
+          'show': ('กำลังแสดงราคา', '{n} ชิ้น', GREEN),
           'error': ('อ่านหน้าจอไม่ได้', 'กำลังลองใหม่เอง', RED)}
 
 VERSION_TEXT = {'': ('v{old}', CARD, DIM),
@@ -46,7 +46,14 @@ VERSION_TEXT = {'': ('v{old}', CARD, DIM),
 PARTS = (('favours', 'Ritual Favours'), ('expedition', 'สมุด rune Expedition'), ('abyss', 'แท็บ Abyss ใน Stash'),
          ('ritual_tab', 'แท็บ Ritual ใน Stash'), ('essence', 'แท็บ Essence ใน Stash'), ('delirium', 'แท็บ Delirium ใน Stash'),
          ('expedition_tab', 'แท็บ Expedition ใน Stash'), ('fragment', 'แท็บ Fragment ใน Stash'),
-         ('rune', 'แท็บ Rune ใน Stash'), ('exchange', 'Currency Exchange'), ('hover', 'ไอเทมที่ชี้ใน Inventory'))
+         ('rune', 'แท็บ Rune ใน Stash'), ('tab', 'แท็บธรรมดาใน Stash'), ('bag', 'กระเป๋าทุกชิ้น (Inventory)'), ('hover', 'ชิ้นที่ชี้ใน Inventory'), ('exchange', 'Currency Exchange'),
+         ('rumours', 'Island Rumours (ไอคอนเรือ)'))
+# {overlay.LOOK key: (name, {value: what the user sees})}
+LOOK = {'unit': ('หน่วยราคา', {'auto': 'อัตโนมัติ (ตามราคา)', 'divine': 'Divine', 'chaos': 'Chaos', 'exalted': 'Exalted'}),
+        'stack': ('ของที่ซ้อนกัน', {'all': 'ราคารวมทั้งกอง', 'one': 'ราคาต่อชิ้น'}),
+        'size': ('ขนาดตัวหนังสือ', {n: f'{n}%' for n in (80, 100, 120, 140, 160)}),
+        'alpha': ('ความทึบ', {n: f'{n}%' for n in (100, 85, 70, 55)}),
+        'key': ('ปุ่มเปิด/ปิด', {k: k for k in overlay.KEYS})}
 
 
 class App:
@@ -60,6 +67,9 @@ class App:
         self.whatsnew = None            # release notes to show once, after an update
         self.build()
         self.overlay = overlay.Overlay(root)
+        saved = settings().get('look')
+        overlay.LOOK.update({k: v for k, v in (saved if isinstance(saved, dict) else {}).items() if k in LOOK and v in LOOK[k][1]})
+        self.overlay.restyle()
         self.overlay.parts = {k: v.get() for k, v in self.parts.items()}
         threading.Thread(target=update.clean, daemon=True).start()
         if update.UPDATED:      # also after an update from v1.1.0, which installs without showing the notes
@@ -89,27 +99,34 @@ class App:
         self.text(r, 10, DIM, value='แสดงราคาที่')
         shown = settings().get('show', {})
         self.parts, self.example = {}, None
-        for k, name in PARTS:
+        table = tk.Frame(r, bg=BG)      # two columns: with one, the update button is below the edge of a small screen
+        table.pack(fill='x')
+        half = (len(PARTS) + 1) // 2
+        for i, (k, name) in enumerate(PARTS):
             v = self.parts[k] = tk.BooleanVar(value=shown.get(k, True) is not False)
-            row = tk.Frame(r, bg=BG)
-            row.pack(fill='x', pady=1)
+            row = tk.Frame(table, bg=BG)
+            row.grid(row=i % half, column=i // half, sticky='ew', pady=1, padx=(18 * (i // half), 0))
             tk.Checkbutton(row, text=name, variable=v, command=self.pick_parts, font=('Segoe UI', 10), anchor='w', bg=BG, fg=TEXT,
                            selectcolor=CARD, activebackground=BG, activeforeground=TEXT, bd=0, cursor='hand2').pack(side='left')
-            if (pathlib.Path(__file__).parent / f'example-{k}.png').exists():
-                tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
-                          bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
-        tk.Frame(r, bg=BG, height=8).pack()
+            if not pathlib.Path(__file__).with_name(f'example-{k}.png').exists():
+                continue
+            tk.Button(row, text='ดูตัวอย่าง', command=lambda k=k: self.show_example(k), font=('Segoe UI', 9), relief='flat', bd=0, padx=8,
+                      bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='right')
+        tk.Button(r, text='ตั้งค่าป้ายราคา', command=self.show_look, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x', pady=8)
 
         self.text(r, 10, DIM, value='ลีก')
         self.box = ttk.Combobox(r, state='disabled', font=('Segoe UI', 10), width=38)
         self.box.pack(fill='x', pady=(2, 10))
         self.box.bind('<<ComboboxSelected>>', self.choose)
         self.price = self.text(r, 10, TEXT)
-        self.again = tk.Button(r, text='อัปเดตราคาตอนนี้', command=self.start, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+        two = tk.Frame(r, bg=BG)
+        two.pack(fill='x', pady=(8, 14))
+        self.again = tk.Button(two, text='อัปเดตราคาตอนนี้', command=self.start, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
                                bg=CARD, fg=TEXT, activebackground=DIM, disabledforeground=DIM, cursor='hand2')
-        self.again.pack(fill='x', pady=(8, 6))
-        tk.Button(r, text='ราคาไม่ขึ้น? แจ้งปัญหา', command=self.ask_report, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
-                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(fill='x', pady=(0, 14))
+        self.again.pack(side='left', expand=True, fill='x', padx=(0, 6))
+        tk.Button(two, text='ราคาไม่ขึ้น? แจ้งปัญหา', command=self.ask_report, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
+                  bg=CARD, fg=TEXT, activebackground=DIM, cursor='hand2').pack(side='left', expand=True, fill='x')
         self.text(r, 9, GREEN, value=SAFE)
         self.ver = tk.Button(r, command=self.click_version, font=('Segoe UI', 10), relief='flat', bd=0, pady=6,
                              disabledforeground=DIM, cursor='hand2')
@@ -130,6 +147,25 @@ class App:
         self.overlay.parts = {k: v.get() for k, v in self.parts.items()}
         self.overlay.next = 0
         save_settings(show=self.overlay.parts)
+
+    def show_look(self):
+        """Unit, size, opacity and key of the labels; a change shows at once."""
+        w = self.window('ตั้งค่าป้ายราคา')
+        for k, (name, values) in LOOK.items():
+            row = tk.Frame(w, bg=BG)
+            row.pack(fill='x', pady=3)
+            tk.Label(row, text=name, bg=BG, fg=TEXT, font=('Segoe UI', 10), width=14, anchor='w').pack(side='left')
+            box = ttk.Combobox(row, state='readonly', values=list(values.values()), font=('Segoe UI', 10), width=20)
+            box.set(values[overlay.LOOK[k]])
+            box.pack(side='right')
+            box.bind('<<ComboboxSelected>>', lambda _, k=k, box=box, values=list(values): self.set_look(k, values[box.current()], box))
+        self.button(w, 'ปิด', w.destroy)
+
+    def set_look(self, k, value, box):
+        box.selection_clear()
+        overlay.LOOK[k] = value
+        self.overlay.restyle()
+        save_settings(look=overlay.LOOK)
 
     def show_example(self, part):
         """A picture of what the labels look like on that part, until the user closes it. One at a time."""
@@ -332,8 +368,8 @@ class App:
         else:
             head, sub, colour = 'โหลดราคาไม่ได้', 'เช็กอินเทอร์เน็ต โปรแกรมจะลองใหม่เองใน 1 นาที', RED
         put(self.head, text=head, fg=colour)
-        put(self.sub, text=sub.format(o.count))
-        put(self.switch, text='เปิดอยู่ · กดเพื่อปิด (F6)' if o.on else 'ปิดอยู่ · กดเพื่อเปิด (F6)',
+        put(self.sub, text=sub.format(n=o.count, key=overlay.LOOK['key']))
+        put(self.switch, text=('เปิดอยู่ · กดเพื่อปิด' if o.on else 'ปิดอยู่ · กดเพื่อเปิด') + f" ({overlay.LOOK['key']})",
             bg=GREEN if o.on else DIM, activebackground=GREEN if o.on else DIM, fg=BG)
         if rd:
             at = time.strftime('%d/%m %H:%M', time.localtime(prices.price_file(self.league).stat().st_mtime))

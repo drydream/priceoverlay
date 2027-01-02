@@ -18,12 +18,14 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / 'src'))
+import bag
 import exchange
 import expedition
 import inventory
 import match as M
 import overlay
 import paint
+import rumours
 import prices
 import report
 import stash
@@ -249,6 +251,147 @@ def check_rune():
             got = {n for n, _, _ in tab.read(img, stash.edges(img, h / 1080))}
             assert got == want, (h, number, got ^ want)
     print('rune tab ok')
+
+
+def check_bag():
+    """User's inventory (two keyboard grabs) and one with the controller UI, then the same items laid out as a 12x12 stash tab; nothing on other windows."""
+    items = load(offline=True)
+    rd = overlay.Reader(items)
+    read, stacks, label = [], [], rd.label
+    rd.label = lambda hit, n=1: (read.append(hit[0]), stacks.append(n), label(hit, n))[2]
+    orbs = {(0, 0): 'Orb of Augmentation', (1, 0): 'Orb of Alchemy', (2, 0): 'Exalted Orb', (0, 1): 'Orb of Transmutation', (2, 1): 'Regal Orb', (6, 1): "Blacksmith's Whetstone",
+            (0, 2): 'Regal Orb', (1, 2): 'Scroll of Wisdom', (2, 2): 'Orb of Alchemy', (3, 2): 'Vaal Orb', (6, 2): "Gemcutter's Prism", (0, 3): 'Greater Desert Rune', (1, 3): 'Vaal Orb',
+            (3, 3): 'Chaos Orb', (5, 3): 'Perfect Orb of Transmutation', (6, 3): 'Season of the Hunt Overseer Precursor Tablet', (0, 4): 'Exalted Orb', (1, 4): 'Chance Shard',
+            (2, 4): 'Verisium', (3, 4): 'Orb of Chance', (6, 4): 'Greater Orb of Augmentation', (7, 4): "Medved's Crest of the Circle", (8, 4): "Armourer's Scrap", (9, 4): "Artificer's Orb",
+            (10, 4): "Medved's Saga", (11, 0): 'Cracklecreep Ruby Ring', (7, 3): "Ako's Answer Barrier Quarterstaff"}
+    want = {at: n for at, n in orbs.items() if n in items}
+
+    def grab(page, h, part):
+        img = page if h == page.shape[0] else cv2.resize(page, (h * 16 // 9, h), interpolation=cv2.INTER_AREA if h < page.shape[0] else cv2.INTER_CUBIC)
+        b = bag.area(part, img.shape[1], h)
+        rd.grids[part].clear()
+        read.clear(), stacks.clear(), rd.totals.clear()
+        return rd.grid(img[b[1]:b[3], b[0]:b[2]], part, b[0])
+    for h in (900, 1080, 1440, 2160):
+        rd.resize(h)
+        page = np.zeros((1440, 2560, 3), np.uint8)
+        page[740:1160, 1660:] = cv2.imread(f'{HERE}/samples/bag.png')
+        got = grab(page, h, 'bag')
+        names = [n.removeprefix('Greater ') if h == 900 and 'Orb' in n else n for n in want.values()]      # the II in the corner is too small to read at 900
+        assert sorted(read) == sorted(names), (h, set(read) ^ set(names))
+        # stack counts, by eye: never wrong, and all read at the size of the grab
+        counts = {(0, 0): 40, (1, 0): 20, (2, 0): 5, (0, 1): 23, (2, 1): 3, (0, 2): 20, (1, 2): 27, (2, 2): 3, (0, 3): 4, (1, 3): 20, (5, 3): 3, (0, 4): 20, (2, 4): 442, (8, 4): 2}
+        for at, n in rd.grids['bag'].counts.items():
+            assert n == counts.get(at, 1) or n is None and h < 1440, (h, at, n)
+        worth = sum(items[name]['chaos'] * (n or 1) for name, n in zip(read, stacks))
+        (x, _, text, _, _), = rd.totals
+        assert x < min(g[0] for g in got) and text.rstrip('+') == 'รวม ' + overlay.price_text(worth, rd.divine, rd.exalted)[0] and text.endswith('+') == (None in stacks), (h, text)
+        # labels sit under their items
+        spots = {(round(((x / h * 1080 - 1271) / M.CELL) - (1 if n.startswith("Ako's") else .5)), round((y / h * 1080 - 590) / M.CELL) - 1) for (x, y, *_), n in zip(got, [want[k] for k in sorted(want)])}
+        assert len(got) == len(want) and spots <= {(c, r) for c, r in want}, (h, spots - set(want))
+        page[740:1160, 1660:] = cv2.imread(f'{HERE}/samples/bag2.png')
+        grab(page, h, 'bag')
+        assert ({'Omen of Amelioration', 'Perfect Essence of the Infinite', 'Orb of Chance'} | ({'Perfect Orb of Augmentation'} if h > 900 else set())) & set(items) <= set(read), (h, read)
+    # shortcut: no grab of an ordinary stash tab yet, so its rows come from the inventory; replace by a real one when there is one
+    rows = cv2.imread(f'{HERE}/samples/bag.png')[47:398, 30:884]
+    row = [round(i * 70.17) for i in range(6)]
+    for x, y in ((21, 216), (21, 263), (320, 272)):        # at 1440: a tab, in a folder, controller UI
+        page = np.zeros((1440, 2560, 3), np.uint8)
+        for n in range(12):
+            at = y + round(n * 70.17)
+            part = rows[row[n % 5]:row[n % 5] + 72]
+            page[at:at + len(part), x:x + part.shape[1]] = part
+        rd.resize(1440)
+        grab(page, 1440, 'tab')
+        assert read.count('Regal Orb') == 5 and read.count('Chaos Orb') == 2 and len(read) > 50, (x, y, len(read))
+    page = np.zeros((1080, 1920, 3), np.uint8)
+    page[530:850, 1090:1790] = cv2.imread(f'{HERE}/samples/bag-pad.png')
+    rd.resize(1080)
+    grab(page, 1080, 'bag')
+    assert {'Orb of Alchemy', 'Vaal Orb', 'Orb of Chance', 'Chaos Orb'} <= set(read), read
+    for other in sorted((HERE / 'samples').glob('*.png')):
+        if not other.stem.startswith('bag'):
+            # Favours has the same 12 columns but is never on the right
+            for x, y in ((40, 150), (330, 200), (1300, 200))[:2 if other.stem.startswith(('real', 'deferred', 'favours')) else 3]:
+                page = np.zeros((1440, 2560, 3), np.uint8)
+                snip = cv2.imread(str(other))[:1440 - y, :2560 - x]
+                page[y:y + snip.shape[0], x:x + snip.shape[1]] = snip
+                for part in bag.PLACES:
+                    assert grab(page, 1440, part) == [], (other.stem, part, x, y)
+    print('inventory and stash tabs ok')
+
+
+def check_count():
+    """Stack counts in the special stash tabs, read by eye from the grabs, in the order of Tab.read(): hardly ever wrong; over glowing art they may stay unread."""
+    want = {'abyss': (1080, (40, 240), [33, 1, 3, 2, 9, 12, 2, 44, 2, 4, 24, 1, 10]), 'delirium': (1080, (65, 165), [13, 4, 2, 3, 2, 1, 1]),
+            'essence': (1080, (25, 123), [2, 2, 2, 1, 38, 48, 54, 29, 30, 15, 30, 6, 20, 33, 21, 16, 1, 5, 1, 1, 1, 2, 1, 1, 1, 1, 18, 19, 26, 9, 9, 12, 8, 7, 12, 16, 8, 12, 1, 9, 9, 8,
+                                          3, 1, 29, 8, 2, 32, 8, 33, 15, 16, 3, 8, 3, 2, 14, 4]),
+            'expedition_tab': (1080, (0, 161), [None, 36, 47, 21, 3, 4, 1, 1, 1, 1, 1, 13, 1, 2, 1, 1, 1]),      # the first one says 31K
+            'fragment': (1440, (40, 287), [1, 2, 1, 1, 305, 4, 2]), 'ritual_tab': (1080, (92, 134), [2, 9, 1, 2, 1, 1, 11, 3, 2, 2, 3]),
+            'rune': (1440, (30, 240), [3, 1, 54, 5, 3, 55, 8, 2, 54, 8, 2, 44, 8, 2, 5, 1, 1, 12, 2, 3, 2, 6, 1, 15, 1, 1, 10, 3, 1, 17, 2, 3, 1, 3, 3, 1, 1, 2, 1, 1, 4, 2, 1, 2, 2, 1, 1, 1, 1, 3])}
+    items = load(offline=True)
+    rd, seen, unread, wrong = overlay.Reader(items), 0, 0, []
+    for part, (h, (x, y), counts) in want.items():
+        rd.resize(h)
+        rd.totals = []
+        page, snip = np.zeros((h, h * 16 // 9, 3), np.uint8), cv2.imread(f'{HERE}/samples/{part}.png')
+        page[y:y + snip.shape[0], x:x + snip.shape[1]] = snip
+        b = rd.stash_box({})
+        rd.stash(page[b[1]:b[3], b[0]:b[2]], {})
+        names = [f[0] for f in rd.tabs[part].found]
+        got = [rd.stacks[n][1] for n in names]
+        assert len(got) == len(counts), (part, len(got))
+        worth = sum(items[n]['chaos'] * (c or 1) for n, c in zip(names, got))
+        assert len(rd.totals) == 1 and rd.totals[0][2].rstrip('+') == 'รวม ' + overlay.price_text(worth, rd.divine, rd.exalted)[0], (part, rd.totals)
+        seen, unread = seen + len(got), unread + got.count(None)
+        wrong += [(part, n, c, g) for n, c, g in zip(names, counts, got) if g is not None and g != c]
+    print(f'stack counts: {seen} seen, {unread} unread, wrong: {wrong}')
+    assert len(wrong) <= 1 and unread <= seen * .2
+
+
+def check_rumours():
+    """Real windows, cut from grabs at 1080, anywhere on the screen and at other sizes; no other window is taken for it."""
+    want = {'rumours': ['Unknown ruins...', 'Endless cliffs...', 'Bleak and awful...'], 'rumours2': ['End of the circle...', 'Stardrinker...', 'A good fellow...'],
+            'rumours3': ['Cold as ice...', 'A good fellow...'], 'rumours4': ["Nothin' to drink..."],
+            'rumours5': ['Wild roaming free...', 'A good fellow...', 'Origin of the fall...'], 'rumours6': ['A good fellow...', 'Warm but risky...', 'Wild roaming free...'],
+            'rumours-1440': ['Unknown ruins...', 'Reflective waters...']}
+    r = rumours.Rumours()
+    assert set(r.lines) == set(rumours.RUMOURS)
+    for h in (900, 1080, 1440, 2160):
+        r.resize(h)
+        for (name, lines), (x, y) in zip(want.items(), ((0, 0), (1550, 0), (700, 300), (1550, 700), (13, 701), (901, 77), (0, 0))):
+            page, snip = np.full((1080, 1920, 3), (60, 50, 10), np.uint8), cv2.imread(f'{HERE}/samples/{name}.png')
+            if name.endswith('1440'):
+                snip = cv2.resize(snip, None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA)
+            page[y:y + snip.shape[0], x:x + snip.shape[1]] = snip
+            img = cv2.resize(page, (h * 16 // 9, h), interpolation=cv2.INTER_AREA if h < 1080 else cv2.INTER_CUBIC)
+            assert [line for line, *_ in r.read(img)] == lines, (h, name, r.read(img))
+            assert all((side == 'sw') == (x < 1000) for *_, side in r.labels(img)), (h, name)
+    r.resize(1440)
+    for other in sorted((HERE / 'samples').glob('*.png')):
+        if not other.stem.startswith('rumours'):
+            page, snip = np.zeros((1440, 2560, 3), np.uint8), cv2.imread(str(other))[:1440, :2560]
+            page[:snip.shape[0], :snip.shape[1]] = snip
+            assert r.read(page) == [], other.stem
+    print('island rumours ok')
+
+
+def check_look():
+    """Every unit gives a short text, and a changed unit reaches labels that were already read."""
+    want = {'auto': ['2.0d', '30c', '1.0c', '5ex', '<1ex'], 'divine': ['2.0d', '0.60d', '0.02d', '0.01d', '<.01d'],
+            'chaos': ['100c', '30c', '1.0c', '0.50c', '<.01c'], 'exalted': ['1000ex', '300ex', '10ex', '5.0ex', '0.01ex']}
+    try:
+        for unit, texts in want.items():
+            overlay.LOOK['unit'] = unit
+            assert [overlay.price_text(c, 50, .1)[0] for c in (100, 30, 1, .5, .001)] == texts, unit
+        rd = overlay.Reader(load(offline=True))
+        overlay.LOOK['unit'] = 'chaos'
+        each, all5 = (rd.label(('Divine Orb', 1, 0, None), n)[0] for n in (None, 5))
+        overlay.LOOK['stack'] = 'one'
+        assert each.endswith('+') and rd.label(('Divine Orb', 1, 0, None), 5)[0] == each[:-1] != all5, (each, all5)
+    finally:
+        overlay.LOOK.update(unit='auto', stack='all')
+    print('label settings ok')
 
 
 def check_exchange():
@@ -494,15 +637,19 @@ if __name__ == '__main__':
     check_download()
     check_ninja()
     check_update()
+    check_look()
     with ProcessPoolExecutor(max(2, os.cpu_count() * 5 // 8)) as ex:
-        real, book, abyss, fragment, rune, market, hover = ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange), ex.submit(check_hover)
+        sea, counts, real, book, abyss, fragment, rune, market, grids, hover = ex.submit(check_rumours), ex.submit(check_count), ex.submit(check_real), ex.submit(check_book), ex.submit(check_abyss), ex.submit(check_fragment), ex.submit(check_rune), ex.submit(check_exchange), ex.submit(check_bag), ex.submit(check_hover)
         parts = {cell: [ex.submit(icons, cell, i) for i in range(SHARDS)] for cell in (52.6, 70.1)}
+        sea.result()
+        counts.result()
         real.result()
         book.result()
         abyss.result()
         fragment.result()
         rune.result()
         market.result()
+        grids.result()
         hover.result()
         for cell, p in parts.items():
             check_icons(cell, [f.result() for f in p])

@@ -72,6 +72,10 @@ class Tab:
         self.matchers = {s: M.Matcher(self.icons, s * self.k) for s in sizes}     # every icon at each place size
         self.found = []
 
+    def corner(self):
+        """Just right of the places, at the top, in the game window: room for a label about the whole tab."""
+        return max(p[0] + p[2] for p in self.places.values()) * self.k + self.shift[0] * self.k, (min(p[1] for p in self.places.values()) + self.shift[1]) * self.k
+
     def locate(self, img, e):
         """[(fit, (x, y) shift at 1080 of the panel, places of the page)], best first: where the frames of each page fit the outlines e best."""
         out = []
